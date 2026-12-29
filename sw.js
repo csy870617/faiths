@@ -1,7 +1,7 @@
 // sw.js
-// [중요] 버전 업데이트: v198
+// [중요] 버전 업데이트: v199
 // [주의] 아래 ?v= 쿼리는 index.html에서 로드하는 버전과 항상 일치해야 합니다.
-const CACHE_NAME = 'faiths-v198';
+const CACHE_NAME = 'faiths-v199';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -13,8 +13,6 @@ const ASSETS_TO_CACHE = [
     './icon/0.png',
     './icon/11.png',
     './icon/12.png', // BINGO 아이콘 추가
-    './ad/01.png',
-    './cards.css?v=150',
 ];
 
 // 1. 설치 (Install)
