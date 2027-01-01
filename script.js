@@ -1,4 +1,4 @@
-// script.js - v184 (메모 영역: 기존 사용자도 기본 숨김)
+// script.js - v185 (전체 점검: 뒤로가기·닫기·메모 동기화 오류 수정)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -161,6 +161,12 @@ function getYouTubeIdInfo(url) {
     return null;
 }
 
+// 아직 시작되지 않은 재생 예약을 취소한다. (플레이어를 닫은 뒤에 뒤늦게 음악이 나오지 않도록)
+function cancelPendingPlay() {
+    pendingPlay = null;
+    pendingPlaylistShuffle = false;
+}
+
 // 재생 함수
 window.playRandomVideo = (category, title) => {
     const ccmMenuView = document.getElementById('ccm-menu-view');
@@ -233,16 +239,6 @@ window.playRandomVideo = (category, title) => {
 // DOM 로드 후 실행
 document.addEventListener('DOMContentLoaded', () => {
     
-    const cardSlider = document.getElementById('card-slider');
-    if (cardSlider) {
-        cardSlider.addEventListener('wheel', (evt) => {
-            // 세로 휠만 가로 스크롤로 바꾼다. 가로 스와이프(트랙패드)는 기본 동작에 맡긴다.
-            if (Math.abs(evt.deltaY) <= Math.abs(evt.deltaX)) return;
-            evt.preventDefault();
-            cardSlider.scrollLeft += evt.deltaY;
-        }, { passive: false });
-    }
-
     if (window.YT && window.YT.Player && !player) {
         window.onYouTubeIframeAPIReady();
     }
@@ -289,6 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 내부 브라우저를 연 직후의 history 길이. 앱(iframe) 내부 이동으로 쌓인 history를
     // 닫을 때 한 번에 정리하기 위해 사용한다.
     let browserHistoryStart = null;
+    // 앱을 열기 직전(홈) history 항목의 키. 앱 안에서 뒤로 갔던 만큼 history 길이로는
+    // 현재 위치를 알 수 없어, 지원되는 브라우저에서는 이 키로 정확히 홈으로 돌아간다.
+    let homeEntryKey = null;
 
     // allow: iframe에 줄 권한(예: 'microphone'). 카드의 data-allow 값으로 전달된다.
     function openInternalBrowser(url, mode = 'default', allow = null) {
@@ -334,6 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         browserContentArea.appendChild(newIframe);
         internalBrowser.classList.add('show');
+        homeEntryKey = (window.navigation && navigation.currentEntry) ? navigation.currentEntry.key : null;
         history.pushState({ browserOpen: true }, null, "");
         // pushState 직후의 history 길이 기록. 이후 iframe 내부 이동마다 길이가 늘어난다.
         browserHistoryStart = history.length;
@@ -342,12 +342,20 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeInternalBrowser() {
         if (internalBrowser && internalBrowser.classList.contains('show')) {
             internalBrowser.classList.remove('show');
-            setTimeout(() => { if(browserContentArea) browserContentArea.innerHTML = ''; }, 300);
+            // 그 사이 다른 앱을 바로 열었다면 새로 연 화면을 지우지 않는다
+            setTimeout(() => { if(browserContentArea && !internalBrowser.classList.contains('show')) browserContentArea.innerHTML = ''; }, 300);
             // 앱(iframe) 내부에서 이동하며 쌓인 history 항목 + browserOpen 항목까지
             // 한 번에 되돌려, 홈으로 돌아온 뒤 뒤로가기를 여러 번 눌러야 하는 문제를 막는다.
             // 이때 발생하는 popstate는 여기서 이미 처리했으므로, 아래 모달(최소화 플레이어 등)이
             // 잘못 닫히거나 추적에서 빠지지 않도록 1회 무시한다.
-            if (browserHistoryStart !== null) {
+            if (homeEntryKey && history.state && history.state.browserOpen) {
+                suppressPopstateClose = true;
+                const nav = navigation.traverseTo(homeEntryKey);
+                nav.committed.catch(() => {});
+                nav.finished.catch(() => {});
+                homeEntryKey = null;
+                browserHistoryStart = null;
+            } else if (browserHistoryStart !== null) {
                 const steps = (history.length - browserHistoryStart) + 1;
                 browserHistoryStart = null;
                 if (steps > 0) { suppressPopstateClose = true; history.go(-steps); }
@@ -489,6 +497,15 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('touchmove', cbOnDrag, { passive: false });
         document.addEventListener('mouseup', cbEndDrag);
         document.addEventListener('touchend', cbEndDrag);
+        // 전화·알림 등으로 터치가 끊기면 touchend가 오지 않는다. 닫지는 않고 드래그만 끝내
+        // 앱 화면이 터치되지 않는 상태로 남는 것을 막는다.
+        document.addEventListener('touchcancel', () => {
+            if (!cbDragging) return;
+            cbDragging = false;
+            floatingCloseBtn.style.transition = '';
+            const fr = document.getElementById('browser-frame');
+            if (fr) fr.style.pointerEvents = '';
+        });
 
         // 화면 회전/창 크기 변경으로 옮겨둔 닫기 버튼이 화면 밖에 갇히지 않도록
         // 뷰포트가 바뀔 때 저장된 위치를 다시 화면 안으로 클램프한다.
@@ -551,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 일부 브라우저(안드로이드/삼성·웨일 등)는 CSS 콜아웃을 무시하므로,
     // 카드 영역의 롱프레스 컨텍스트 메뉴(이미지 공유/저장 등)를 직접 차단한다.
     document.addEventListener('contextmenu', (e) => {
-        if (e.target.closest && e.target.closest('.list-card, .card-slider')) e.preventDefault();
+        if (e.target.closest && e.target.closest('.list-card')) e.preventDefault();
     });
 
     const viewListBtn = document.getElementById('view-list');
@@ -666,6 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (backToMenuBtn) {
         backToMenuBtn.onclick = () => {
+            cancelPendingPlay();
             if(player && typeof player.stopVideo === 'function') player.stopVideo();
             if(ccmPlayerView) ccmPlayerView.style.display = 'none';
             if(ccmMenuView) ccmMenuView.style.display = 'block';
@@ -732,41 +750,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (modal === modalOverlay) {
             document.body.classList.remove('ccm-mini');
+            cancelPendingPlay();
             if(player && typeof player.stopVideo === 'function') { player.stopVideo(); }
             releaseWakeLock(); 
-            setTimeout(() => { if(ccmPlayerView) ccmPlayerView.style.display = 'none'; if(ccmMenuView) ccmMenuView.style.display = 'block'; }, 300);
+            setTimeout(() => { if (modalStack.includes(modal)) return; if(ccmPlayerView) ccmPlayerView.style.display = 'none'; if(ccmMenuView) ccmMenuView.style.display = 'block'; }, 300);
         }
         if (modal.id === 'internal-browser') { closeInternalBrowser(); return; }
 
         // popstate에서 같은 모달이 중복으로 닫히지 않도록 스택에서 제거
         modalStack = modalStack.filter(m => m !== modal);
         modal.classList.remove('show');
-        setTimeout(() => { modal.style.display = 'none'; }, 300);
+        // 닫히는 중에 바로 다시 열었다면 숨기지 않는다
+        setTimeout(() => { if (!modalStack.includes(modal)) modal.style.display = 'none'; }, 300);
     };
 
     const handleCloseBtnClick = (modal) => {
         closeModal(modal);
         // openModal이 쌓은 history 항목 1개를 되돌린다. 이때 발생하는 popstate는
         // 이미 닫기를 처리했으므로 아래 핸들러에서 1회 무시한다.
-        if (history.state && (history.state.modalOpen || history.state.browserOpen)) {
+        // 앱이 열려 있으면(browserOpen) 맨 위 항목은 앱의 것이므로 되돌리지 않는다.
+        // 되돌리면 재생바만 닫았는데 앱까지 닫힌다. 남은 항목은 dropStaleModalEntry가 정리한다.
+        if (history.state && history.state.modalOpen) {
+            suppressPopstateClose = true;
+            history.back();
+        }
+    };
+
+    // 이미 닫힌 모달의 history 항목에 머물러 있으면 한 칸 더 되돌린다(뒤로가기가 헛도는 것 방지)
+    const dropStaleModalEntry = () => {
+        if (modalStack.length === 0 && history.state && history.state.modalOpen) {
             suppressPopstateClose = true;
             history.back();
         }
     };
 
     window.addEventListener('popstate', () => {
-        if (internalBrowser && internalBrowser.classList.contains('show')) {
-            // 기기 뒤로가기로 브라우저가 닫힐 때, 앱 내부 이동으로 남은 history도 함께 정리한다.
-            const remaining = (browserHistoryStart !== null) ? (history.length - browserHistoryStart) : 0;
+        // 앱이 열려 있고 그 앱의 history 항목을 벗어났을 때만 앱을 닫는다.
+        // (앱 위에 펼친 플레이어를 닫는 경우에는 아직 browserOpen 항목에 있다)
+        // 앱 안에서 이동한 만큼은 뒤로가기가 이미 하나씩 거쳐 왔으므로 더 되돌리지 않는다.
+        const atBrowserEntry = !!(history.state && history.state.browserOpen);
+        if (internalBrowser && internalBrowser.classList.contains('show') && !atBrowserEntry) {
             internalBrowser.classList.remove('show');
             if(browserContentArea) browserContentArea.innerHTML = '';
             browserHistoryStart = null;
-            // 남은 항목 정리로 생기는 popstate는 아래 모달을 닫지 않도록 1회 무시
-            if (remaining > 0) { suppressPopstateClose = true; history.go(-remaining); }
+            homeEntryKey = null;
+            dropStaleModalEntry();
             return;
         }
         // 닫기 버튼이 유발한 history 균형용 popstate는 1회만 무시
-        if (suppressPopstateClose) { suppressPopstateClose = false; return; }
+        if (suppressPopstateClose) { suppressPopstateClose = false; dropStaleModalEntry(); return; }
         const topModal = modalStack[modalStack.length - 1];
         if (topModal) {
             // 미니 플레이어 상태에서는 뒤로가기로 닫지 않고 추적만 해제
@@ -1038,6 +1070,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return sanitizeMemos(raw);
     };
     let memos = readMemos();
+    let memosDirty = false; // 이 기기에서 바꿨지만 아직 클라우드에 올리지 않은 메모가 있는지
     let selectedMemoId = null; // 선택된(색·삭제 버튼이 보이는) 메모
     // 사용자가 메모를 바꾼 시각을 함께 기록해, 기기 간 동기화 때 더 최근 쪽을 기준으로 삼는다.
     const saveMemos = () => {
@@ -1045,6 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('memos', JSON.stringify(memos));
             localStorage.setItem('memosUpdatedAt', String(Date.now()));
         } catch (e) {}
+        memosDirty = true;
         if (window.scheduleSettingsSync) window.scheduleSettingsSync();
     };
 
@@ -1353,11 +1387,13 @@ document.addEventListener('DOMContentLoaded', () => {
         appId: '1:269816120372:web:f7848e2bd3693069c17661'
     };
     let fbDb = null, fbAuthReady = false, syncApplying = false, syncTimer = null;
+    let syncedUid = null; // 첫 동기화를 마친 계정
 
     // 클라우드 값을 이 기기에 적용(중복 업로드 방지 플래그 syncApplying 사용)
     const applySyncedSettings = (data) => {
         if (!data) return;
         syncApplying = true;
+        let memosNeedUpload = false;
         try {
             if (Array.isArray(data.menuOrder) && listContainer) {
                 localStorage.setItem('menuOrder', JSON.stringify(data.menuOrder));
@@ -1383,19 +1419,19 @@ document.addEventListener('DOMContentLoaded', () => {
             // 지금 메모를 입력 중이면 덮어쓰지 않고 다음 동기화 때 반영한다.
             const cloudMemosAt = Number(data.memosUpdatedAt) || 0;
             const localMemosAt = Number(localStorage.getItem('memosUpdatedAt')) || 0;
-            const editingMemo = document.activeElement && document.activeElement.classList.contains('memo-text');
+            const editingMemo = document.activeElement && document.activeElement.matches('.memo-text, .memo-title');
             if (Array.isArray(data.memos) && cloudMemosAt > localMemosAt && !editingMemo) {
                 memos = sanitizeMemos(data.memos);
                 localStorage.setItem('memos', JSON.stringify(memos));
                 localStorage.setItem('memosUpdatedAt', String(cloudMemosAt));
                 renderMemos();
             } else if (localMemosAt > cloudMemosAt) {
+                memosDirty = true;
                 memosNeedUpload = true;
             }
         } catch (e) {} finally { syncApplying = false; }
-        if (memosNeedUpload) { memosNeedUpload = false; window.scheduleSettingsSync(); }
+        if (memosNeedUpload) window.scheduleSettingsSync();
     };
-    let memosNeedUpload = false;
 
     const gatherSettings = () => {
         const s = {
@@ -1409,9 +1445,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // 메모 영역 표시 여부는 사용자가 직접 정한 경우에만 올린다(기본값으로 클라우드를 덮지 않도록)
         const memoEnabled = localStorage.getItem('memoEnabled');
         if (memoEnabled === 'true' || memoEnabled === 'false') s.memoEnabled = memoEnabled === 'true';
-        // 메모는 사용자가 한 번이라도 수정한 경우에만 올린다(처음 보이는 빈 메모로 클라우드를 덮지 않도록).
+        // 메모는 이 기기에서 바꾼 경우에만 올린다. 다른 설정만 바꿨을 때 함께 올리면
+        // 다른 기기에서 더 최근에 쓴 메모를 옛 내용으로 덮어쓰게 된다.
         const memosAt = Number(localStorage.getItem('memosUpdatedAt')) || 0;
-        if (memosAt > 0) { s.memos = memos; s.memosUpdatedAt = memosAt; }
+        if (memosDirty && memosAt > 0) { s.memos = memos; s.memosUpdatedAt = memosAt; }
         return s;
     };
 
@@ -1419,21 +1456,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!fbDb || !fbAuthReady || !window.firebase) return;
         const user = firebase.auth().currentUser;
         if (!user) return;
-        fbDb.collection('users').doc(user.uid).set(gatherSettings(), { merge: true }).catch(() => {});
+        const settings = gatherSettings();
+        fbDb.collection('users').doc(user.uid).set(settings, { merge: true }).then(() => {
+            // 올리는 동안 메모를 더 고쳤다면 아직 올릴 것이 남은 상태로 둔다
+            if (settings.memosUpdatedAt && String(settings.memosUpdatedAt) === localStorage.getItem('memosUpdatedAt')) memosDirty = false;
+        }).catch(() => {});
     };
 
     // 변경 발생 시 1초 디바운스로 업로드(동기화 적용 중에는 무시)
     window.scheduleSettingsSync = () => {
         if (syncApplying) return;
         clearTimeout(syncTimer);
-        syncTimer = setTimeout(pushSettings, 1000);
+        syncTimer = setTimeout(flushSettings, 1000);
     };
+    const flushSettings = () => { clearTimeout(syncTimer); syncTimer = null; pushSettings(); };
 
     const pullSettings = (uid) => {
         if (!fbDb) return;
         fbDb.collection('users').doc(uid).get().then(doc => {
+            // 로그인 후 첫 동기화가 끝난 뒤에는, 방금 바꾼 설정이 업로드를 기다리는 중이면
+            // 옛 클라우드 값으로 되돌리지 않는다.
+            if (syncedUid === uid && syncTimer) return;
+            syncedUid = uid;
             if (doc.exists) applySyncedSettings(doc.data());
-            else pushSettings(); // 클라우드에 처음이면 현재 로컬 설정을 올려둔다
+            else { memosDirty = true; pushSettings(); } // 클라우드에 처음이면 현재 로컬 설정을 올려둔다
         }).catch(() => {});
     };
 
@@ -1468,7 +1514,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 다른 기기에서 고친 메모·설정이 보이도록, 앱으로 돌아올 때마다 클라우드 값을 다시 확인한다.
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState !== 'visible' || !fbDb || !window.firebase) return;
+        if (!fbDb || !window.firebase) return;
+        // 변경 직후 앱을 벗어나도 사라지지 않도록, 기다리던 업로드를 바로 보낸다.
+        if (document.visibilityState !== 'visible') { if (syncTimer) flushSettings(); return; }
         try { const u = firebase.auth().currentUser; if (u) pullSettings(u.uid); } catch (e) {}
     });
 
