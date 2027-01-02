@@ -1,4 +1,4 @@
-// script.js - v190 (설정 화면 단순화)
+// script.js - v191 (홈 분류 탭 복구)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -1148,6 +1148,19 @@ document.addEventListener('DOMContentLoaded', () => {
             else { alert("이미 설치되어 있거나 브라우저 메뉴에서 설치 가능합니다."); }
         };
     }
+
+    // 분류 탭: 고른 분류의 앱만 보여 준다. 친구 초대·설정은 '전체'에서만 보인다.
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => {
+        tab.onclick = () => {
+            const filter = tab.getAttribute('data-filter');
+            tabs.forEach(t => { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-pressed', String(on)); });
+            document.querySelectorAll('#main-list .list-card').forEach(card => {
+                card.classList.toggle('tab-filtered', filter !== 'all' && card.getAttribute('data-category') !== filter);
+            });
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        };
+    });
 
     // ===== 홈 화면 메모장 =====
     // 메모는 [{ id, title, text, color, w, h }] 형태로 localStorage('memos')에 저장한다.

@@ -36,7 +36,7 @@
 
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     
-    <link rel="stylesheet" href="style.css?v=178">
+    <link rel="stylesheet" href="style.css?v=179">
 
     <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -84,21 +84,28 @@
             <div class="banner-graphic"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#BFEBFA"/><stop offset="1" stop-color="#7CC6E6"/></linearGradient><linearGradient id="bg2" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#6C9BFF"/><stop offset="1" stop-color="#2F5BE0"/></linearGradient><linearGradient id="bg3" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E3F3"/></linearGradient><linearGradient id="bg4" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#FFC9CC"/><stop offset="1" stop-color="#F7959F"/></linearGradient></defs><g transform="rotate(-14 60 60)"><rect x="7" y="7" width="50" height="50" rx="15" fill="url(#bg1)"/><ellipse cx="24" cy="18" rx="10" ry="3.5" fill="#fff" opacity=".45"/><rect x="63" y="7" width="50" height="50" rx="15" fill="url(#bg2)"/><ellipse cx="80" cy="18" rx="10" ry="3.5" fill="#fff" opacity=".45"/><rect x="7" y="63" width="50" height="50" rx="15" fill="url(#bg3)"/><ellipse cx="24" cy="74" rx="10" ry="3.5" fill="#fff" opacity=".45"/><rect x="63" y="63" width="50" height="50" rx="15" fill="url(#bg4)"/><ellipse cx="80" cy="74" rx="10" ry="3.5" fill="#fff" opacity=".45"/></g></svg></div>
         </header>
 
+        <div class="tabs" role="group" aria-label="앱 분류">
+            <button class="tab active" data-filter="all" aria-pressed="true">전체</button>
+            <button class="tab" data-filter="faith" aria-pressed="false">크리스천</button>
+            <button class="tab" data-filter="growth" aria-pressed="false">성장</button>
+            <button class="tab" data-filter="tools" aria-pressed="false">도구</button>
+        </div>
+
         <div class="list-container" id="main-list">
-            <div class="list-card" id="card-bible"><img src="icon/8.png" alt="Holy Bible" class="app-icon-img"><div class="text-box"><h3>Holy Bible</h3><p>공동체성경읽기 / YouVersion</p></div><button class="btn-go">→</button></div>
-            <div class="list-card main-feature" id="card-daily" data-link="https://csy870617.github.io/todaybible/"><img src="icon/1.png" alt="오늘의 말씀카드" class="app-icon-img"><div class="text-box"><h3>오늘의 말씀카드</h3><p>매일 새로운 말씀으로 시작하는 하루</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-mbti" data-link="https://csy870617.github.io/faith-mbti/"><img src="icon/2.png" alt="FAITH MBTI" class="app-icon-img"><div class="text-box"><h3>FAITH MBTI</h3><p>크리스천 신앙 유형 분석</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-diary" data-link="https://csy870617.github.io/diary/"><img src="icon/11.png" alt="신앙일지" class="app-icon-img"><div class="text-box"><h3>신앙일지</h3><p>FAITH LOG 기록이 믿음이 되는 순간</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-choir" data-link="https://csy870617.github.io/ChurchChoir/"><img src="icon/5.png" alt="성가대 연습실" class="app-icon-img"><div class="text-box"><h3>성가대 연습실</h3><p>우리교회 성가대를 위한 특별한 공간</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-worship" data-link="https://csy870617.github.io/worship-leader"><img src="icon/14.png" alt="찬양인도" class="app-icon-img"><div class="text-box"><h3>찬양인도</h3><p>예배를 섬기는 찬양 인도자를 위한 공간</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-bible" data-category="faith"><img src="icon/8.png" alt="Holy Bible" class="app-icon-img"><div class="text-box"><h3>Holy Bible</h3><p>공동체성경읽기 / YouVersion</p></div><button class="btn-go">→</button></div>
+            <div class="list-card main-feature" id="card-daily" data-category="faith" data-link="https://csy870617.github.io/todaybible/"><img src="icon/1.png" alt="오늘의 말씀카드" class="app-icon-img"><div class="text-box"><h3>오늘의 말씀카드</h3><p>매일 새로운 말씀으로 시작하는 하루</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-mbti" data-category="growth" data-link="https://csy870617.github.io/faith-mbti/"><img src="icon/2.png" alt="FAITH MBTI" class="app-icon-img"><div class="text-box"><h3>FAITH MBTI</h3><p>크리스천 신앙 유형 분석</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-diary" data-category="faith" data-link="https://csy870617.github.io/diary/"><img src="icon/11.png" alt="신앙일지" class="app-icon-img"><div class="text-box"><h3>신앙일지</h3><p>FAITH LOG 기록이 믿음이 되는 순간</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-choir" data-category="tools" data-link="https://csy870617.github.io/ChurchChoir/"><img src="icon/5.png" alt="성가대 연습실" class="app-icon-img"><div class="text-box"><h3>성가대 연습실</h3><p>우리교회 성가대를 위한 특별한 공간</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-worship" data-category="faith" data-link="https://csy870617.github.io/worship-leader"><img src="icon/14.png" alt="찬양인도" class="app-icon-img"><div class="text-box"><h3>찬양인도</h3><p>예배를 섬기는 찬양 인도자를 위한 공간</p></div><button class="btn-go">→</button></div>
             
-            <div class="list-card" id="card-ccm"><img src="icon/4.png" alt="CCM 플리" class="app-icon-img"><div class="text-box"><h3>CCM 플리</h3><p>내 기분과 상황에 딱 맞는 찬양 듣기</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-engo" data-link="https://csy870617.github.io/engo/" data-allow="microphone"><img src="icon/3.png" alt="ENGO 영어회화" class="app-icon-img"><div class="text-box"><h3>ENGO 영어회화</h3><p>English & go 영어회화의 시작</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-tuner" data-link="https://csy870617.github.io/ChurchTuner/"><img src="icon/6.png" alt="Church Tuner" class="app-icon-img"><div class="text-box"><h3>Church Tuner</h3><p>교회 악기 튜닝기</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-chord" data-link="https://csy870617.github.io/chordfinder/"><img src="icon/9.png" alt="Chord Finder" class="app-icon-img"><div class="text-box"><h3>Chord Finder</h3><p>쉬운 기타 코드 검색기</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-calendar" data-link="https://csy870617.github.io/calendar/"><img src="icon/10.png" alt="쳐치 캘린더" class="app-icon-img"><div class="text-box"><h3>쳐치 캘린더</h3><p>교회력 확인 및 우리교회 일정 함께 만들기</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-ccm" data-category="faith"><img src="icon/4.png" alt="CCM 플리" class="app-icon-img"><div class="text-box"><h3>CCM 플리</h3><p>내 기분과 상황에 딱 맞는 찬양 듣기</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-engo" data-category="growth" data-link="https://csy870617.github.io/engo/" data-allow="microphone"><img src="icon/3.png" alt="ENGO 영어회화" class="app-icon-img"><div class="text-box"><h3>ENGO 영어회화</h3><p>English & go 영어회화의 시작</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-tuner" data-category="tools" data-link="https://csy870617.github.io/ChurchTuner/"><img src="icon/6.png" alt="Church Tuner" class="app-icon-img"><div class="text-box"><h3>Church Tuner</h3><p>교회 악기 튜닝기</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-chord" data-category="tools" data-link="https://csy870617.github.io/chordfinder/"><img src="icon/9.png" alt="Chord Finder" class="app-icon-img"><div class="text-box"><h3>Chord Finder</h3><p>쉬운 기타 코드 검색기</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-calendar" data-category="tools" data-link="https://csy870617.github.io/calendar/"><img src="icon/10.png" alt="쳐치 캘린더" class="app-icon-img"><div class="text-box"><h3>쳐치 캘린더</h3><p>교회력 확인 및 우리교회 일정 함께 만들기</p></div><button class="btn-go">→</button></div>
             
-            <div class="list-card" id="card-bingo" data-link="https://csy870617.github.io/bingo/">
+            <div class="list-card" id="card-bingo" data-category="tools" data-link="https://csy870617.github.io/bingo/">
                 <img src="icon/12.png" alt="BINGO" class="app-icon-img">
                 <div class="text-box">
                     <h3>BINGO</h3>
@@ -107,13 +114,13 @@
                 <button class="btn-go">→</button>
             </div>
 
-            <div class="list-card" id="card-group" data-link="https://csy870617.github.io/group/"><img src="icon/15.png" alt="소그룹 나누기" class="app-icon-img"><div class="text-box"><h3>소그룹 나누기</h3><p>함께 모이는 우리 공동체 공간</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-prayerdiary" data-link="https://csy870617.github.io/prayerdiary/"><img src="icon/16.png" alt="기도수첩" class="app-icon-img"><div class="text-box"><h3>기도수첩</h3><p>기도제목을 적고 응답을 기록하는 공간</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-biblemap" data-link="https://csy870617.github.io/biblemap/"><img src="icon/17.png" alt="Bible Map" class="app-icon-img"><div class="text-box"><h3>Bible Map</h3><p>성경 속 장소와 여정을 지도로 살펴보기</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-timothy" data-link="https://csy870617.github.io/timothy/"><img src="icon/18.png" alt="교인 심방 관리" class="app-icon-img"><div class="text-box"><h3>교인 심방 관리</h3><p>성도를 기억하고 기도하며 심방을 기록</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-converter" data-link="https://csy870617.github.io/Converter/"><img src="icon/19.png" alt="파일변환" class="app-icon-img"><div class="text-box"><h3>파일변환</h3><p>여러 형식의 파일을 간편하게 변환</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-youdown" data-link="https://csy870617.github.io/youdown/"><img src="icon/20.png" alt="Youdown" class="app-icon-img"><div class="text-box"><h3>Youdown</h3><p>유튜브 영상·음원을 내 컴퓨터에 저장</p></div><button class="btn-go">→</button></div>
-            <div class="list-card share-card" id="card-share"><div class="icon-box share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></div><div class="text-box"><h3>함께 성장할 친구 초대</h3><p>이 플랫폼을 친구에게 공유하기</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-group" data-category="tools" data-link="https://csy870617.github.io/group/"><img src="icon/15.png" alt="소그룹 나누기" class="app-icon-img"><div class="text-box"><h3>소그룹 나누기</h3><p>함께 모이는 우리 공동체 공간</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-prayerdiary" data-category="faith" data-link="https://csy870617.github.io/prayerdiary/"><img src="icon/16.png" alt="기도수첩" class="app-icon-img"><div class="text-box"><h3>기도수첩</h3><p>기도제목을 적고 응답을 기록하는 공간</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-biblemap" data-category="tools" data-link="https://csy870617.github.io/biblemap/"><img src="icon/17.png" alt="Bible Map" class="app-icon-img"><div class="text-box"><h3>Bible Map</h3><p>성경 속 장소와 여정을 지도로 살펴보기</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-timothy" data-category="tools" data-link="https://csy870617.github.io/timothy/"><img src="icon/18.png" alt="교인 심방 관리" class="app-icon-img"><div class="text-box"><h3>교인 심방 관리</h3><p>성도를 기억하고 기도하며 심방을 기록</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-converter" data-category="tools" data-link="https://csy870617.github.io/Converter/"><img src="icon/19.png" alt="파일변환" class="app-icon-img"><div class="text-box"><h3>파일변환</h3><p>여러 형식의 파일을 간편하게 변환</p></div><button class="btn-go">→</button></div>
+            <div class="list-card" id="card-youdown" data-category="tools" data-link="https://csy870617.github.io/youdown/"><img src="icon/20.png" alt="Youdown" class="app-icon-img"><div class="text-box"><h3>Youdown</h3><p>유튜브 영상·음원을 내 컴퓨터에 저장</p></div><button class="btn-go">→</button></div>
+            <div class="list-card share-card" id="card-share" data-category="share"><div class="icon-box share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></div><div class="text-box"><h3>함께 성장할 친구 초대</h3><p>이 플랫폼을 친구에게 공유하기</p></div><button class="btn-go">→</button></div>
             <div class="list-card" id="card-settings"><div class="icon-box settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="google-reauth-dot" class="google-reauth-dot"></span></div><div class="text-box"><h3>설정</h3><p>로그인, 화면 모드, 글자 크기, 숨긴 앱</p></div><button class="btn-go">→</button></div>
         </div>
 
@@ -263,7 +270,7 @@
     <div id="hide-toast" class="bottom-bar" role="status"><span id="hide-toast-text"></span><button id="hide-undo-btn">되돌리기</button></div>
 
     <script src="playlist.js?v=153"></script>
-    <script src="script.js?v=190"></script>
+    <script src="script.js?v=191"></script>
 
     <script>
         // script.js 로드 실패 시에도 로딩 화면이 영원히 남지 않도록 하는 안전장치
