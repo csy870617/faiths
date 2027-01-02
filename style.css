@@ -184,7 +184,7 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .btn-go::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: translateX(-1.5px) rotate(45deg); }
 .list-card:hover .btn-go { background: white; }
 
-.list-container.grid-view { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 4px; padding: 22px 8px; }
+.list-container.grid-view { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 4px; padding: 22px 8px; }
 .list-container.grid-view .list-card { flex-direction: column; padding: 0; background: transparent; align-items: center; }
 .list-container.grid-view .list-card:hover { background: transparent; }
 .list-container.grid-view .app-icon-img, .list-container.grid-view .icon-box { width: 58px; height: 58px; margin: 0 0 8px 0; border-radius: 20px; }
@@ -192,14 +192,19 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .list-container.grid-view .text-box h3 { font-size: 11.5px; font-weight: 500; margin: 0; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 .list-container.grid-view .text-box p, .list-container.grid-view .btn-go { display: none; }
 
-.sortable-ghost { opacity: 0.4; background: #e9ecef; border: 2px dashed #ccc; box-shadow: none; }
-.sortable-drag { opacity: 1; background: white; box-shadow: 0 15px 30px rgba(0,0,0,0.2); transform: scale(1.05); z-index: 9999; }
-/* 아이콘(grid) 모드는 카드 배경이 투명하므로, 드래그 중인 클론과 놓일 자리가
-   보이도록 별도 스타일을 준다(리스트 모드 동일 셀렉터보다 뒤에 위치해 우선 적용). */
-.list-container.grid-view .sortable-fallback,
-.list-container.grid-view .sortable-drag { background: #fff; box-shadow: 0 15px 30px rgba(0,0,0,0.2); border-radius: 18px; opacity: 1; }
-.list-container.grid-view .sortable-ghost { background: #e9ecef; border: 2px dashed #ccc; border-radius: 18px; opacity: 0.4; }
-/* 길게 눌러 재정렬할 때 브라우저의 이미지 공유/저장 롱프레스 메뉴가 뜨지 않도록 */
+.sortable-ghost { background: rgba(31, 59, 104, 0.07); }
+.sortable-ghost > * { opacity: 0.25; }
+.sortable-drag { background: white; box-shadow: 0 12px 28px rgba(24, 30, 52, 0.2); opacity: 1 !important; z-index: 9999; }
+/* 아이콘(grid) 모드: 휴대폰 홈 화면처럼 아이콘만 살짝 커진 채로 따라온다 */
+.list-container.grid-view .sortable-drag { background: transparent; box-shadow: none; }
+.list-container.grid-view .sortable-drag .app-icon-img, .list-container.grid-view .sortable-drag .icon-box { transform: scale(1.12); box-shadow: 0 10px 22px rgba(24, 30, 52, 0.28); animation: none; }
+.list-container.grid-view .sortable-ghost { background: transparent; }
+
+/* 길게 눌러 메뉴가 뜬 앱 */
+.list-card.menu-target { background: white; }
+.list-container.grid-view .list-card.menu-target { background: transparent; }
+.app-icon-img, .icon-box { transition: transform 0.18s; }
+.list-card.menu-target .app-icon-img, .list-card.menu-target .icon-box { transform: scale(1.08); }
 .list-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .app-icon-img, .icon-box {
     -webkit-touch-callout: none;
@@ -209,9 +214,19 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
     pointer-events: none; /* 이미지가 롱프레스 대상이 되지 않게 함(클릭·드래그는 카드 단위로 처리) */
 }
 /* 순서 옮기기: 끌기 위치 계산에 영향이 없도록 카드가 아니라 아이콘만 흔든다 */
-body.move-mode .list-card { cursor: grab; }
+body.move-mode .list-card { cursor: grab; position: relative; }
+body.move-mode .app-icon-img, body.move-mode .icon-box, body.move-mode .btn-go, .hide-badge { touch-action: none; }
 body.move-mode .app-icon-img, body.move-mode .icon-box { animation: wiggle 0.25s infinite alternate ease-in-out; }
-body.move-mode .btn-go { visibility: hidden; }
+body.move-mode .btn-go { border-color: transparent; background: none; cursor: grab; }
+/* 꺾쇠 대신 잡는 손잡이(가로줄 세 개) */
+body.move-mode .btn-go::after { width: 18px; height: 12px; border: none; transform: none; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; opacity: 0.6; }
+.hide-badge { position: absolute; left: 2px; top: 3px; width: 24px; height: 24px; border: 2px solid white; border-radius: 50%; background: #5B6478; cursor: pointer; z-index: 2; padding: 0; }
+.hide-badge::before { content: ''; position: absolute; left: 5px; top: 9px; width: 10px; height: 2px; border-radius: 1px; background: white; }
+.hide-badge::after { content: ''; position: absolute; inset: -7px; } /* 누르기 쉽게 터치 범위를 넓힌다 */
+.list-container.grid-view .hide-badge { left: calc(50% - 38px); top: -9px; }
+.sortable-drag .hide-badge { display: none; }
+body.move-mode #hide-toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+body.card-dragging .bottom-bar { opacity: 0 !important; pointer-events: none; }
 .list-card.user-hidden { display: none !important; }
 @keyframes wiggle { 0% { transform: rotate(-2deg); } 100% { transform: rotate(2deg); } }
 
@@ -466,7 +481,7 @@ input[type=range] { flex-grow: 1; accent-color: var(--accent); }
 @media (min-width: 768px) {
     body { background-color: #F3F4F8; padding: 40px 0; align-items: flex-start; }
     .mobile-wrapper { max-width: 1000px; border-radius: 32px;  margin: 0 auto; padding: 40px; }
-    .list-container.grid-view { grid-template-columns: repeat(6, 1fr); gap: 30px 12px; padding: 32px 20px; }
+    .list-container.grid-view { grid-template-columns: repeat(6, 1fr); gap: 34px 12px; padding: 32px 20px; }
     .list-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; padding: 16px; }
     .hero-banner { height: 168px; padding: 0 40px; }
     .hero-banner h1 { font-size: 38px; }
