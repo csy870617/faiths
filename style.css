@@ -11,7 +11,7 @@ body {
 
 /* ---- 1. 기본 설정 ---- */
 :root {
-    --text-scale: 1; --brand-color: #5f27cd;
+    --brand-color: #5f27cd;
     /* 흰 바탕에 짙은 남색(accent)을 포인트로, 그림자 대신 옅은 색면으로 구분한다 */
     --ink: #16181D; --muted: #7C808A; --bg: #FFFFFF; --accent: #1F3B68;
     --line: rgba(31, 59, 104, 0.10);
@@ -165,7 +165,7 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 
 /* 분류 탭: 연한 회색 알약, 고른 탭만 분홍 */
 .tabs { display: flex; gap: 9px; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px; }
-.tab { flex-shrink: 0; border: none; background: #F5F6F9; color: var(--accent); font-size: calc(14.5px * var(--text-scale)); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; padding: 11px 19px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.tab { flex-shrink: 0; border: none; background: #F5F6F9; color: var(--accent); font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; padding: 11px 19px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .tab.active { background: #FC4F8C; color: white; }
 
 /* ---- 4. 리스트 및 카드 스타일 ---- */
@@ -182,8 +182,8 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .icon-box { width: 50px; height: 50px; border-radius: 17px; display: flex; justify-content: center; align-items: center; font-size: 22px; margin-right: 14px; color: white; flex-shrink: 0; }
 
 .text-box { flex-grow: 1; min-width: 0; }
-.text-box h3 { font-size: calc(16px * var(--text-scale)); font-weight: 600; color: var(--ink); margin-bottom: 3px; letter-spacing: -0.015em; }
-.text-box p { font-size: calc(13px * var(--text-scale)); color: var(--muted); font-weight: 400; letter-spacing: -0.01em; line-height: 1.35; word-break: keep-all; }
+.text-box h3 { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 3px; letter-spacing: -0.015em; }
+.text-box p { font-size: 13px; color: var(--muted); font-weight: 400; letter-spacing: -0.01em; line-height: 1.35; word-break: keep-all; }
 .btn-go { width: 34px; height: 34px; margin-left: 10px; border-radius: 11px; background: none; border: 1.2px solid rgba(31, 59, 104, 0.55); color: var(--accent); font-size: 0; flex-shrink: 0; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: background-color 0.2s; }
 /* 화살표 글자 대신 가는 꺾쇠(›)로 그린다 */
 .btn-go::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: translateX(-1.5px) rotate(45deg); }
@@ -382,7 +382,6 @@ button.settings-row, label.settings-row { cursor: pointer; }
 .settings-title + .settings-group { margin-top: 0; }
 .row-arrow { width: 7px; height: 7px; margin-right: 3px; border: solid #A9AEBA; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); flex-shrink: 0; }
 input[type=range] { flex-grow: 1; accent-color: var(--accent); }
-.settings-row input[type=range] { flex: 0 1 150px; min-width: 0; }
 .view-mode-selector { display: flex; background: #E8EBF1; padding: 3px; border-radius: 11px; }
 .mode-btn { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.2s; }
 .mode-btn.active { background: white; color: var(--ink); box-shadow: 0 1px 4px rgba(24, 30, 52, 0.1); }
@@ -419,7 +418,7 @@ input[type=range] { flex-grow: 1; accent-color: var(--accent); }
 /* ---- 8. 홈 화면 메모장 ---- */
 .memo-section { width: 100%; margin-top: 4px; }
 .memo-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding: 0 4px; }
-.memo-header h2 { font-size: calc(17px * var(--text-scale)); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.memo-header h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 /* '메모' 줄 오른쪽 끝의 둥근 + 버튼 */
 .memo-add-btn { width: 26px; height: 26px; padding: 0 0 2px; border: none; border-radius: 50%; background: var(--ink); color: #fff; font-size: 18px; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 /* 메모마다 너비가 달라 좁은 메모끼리는 한 줄에 나란히 놓인다(간격 12px은 script.js의 MEMO_GAP과 같음) */
@@ -430,7 +429,7 @@ input[type=range] { flex-grow: 1; accent-color: var(--accent); }
 /* 길게 눌러 옮기는 손잡이(⠿): 글자 선택·길게 누르기 메뉴가 끼어들지 않게 함 */
 .memo-grip { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 22px; height: 28px; margin-left: -6px; color: rgba(0,0,0,0.3); cursor: grab; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .memo-grip svg { pointer-events: none; }
-.memo-title { flex: 1; min-width: 0; height: 28px; border: none; outline: none; background: transparent; color: var(--ink); font-size: calc(15px * var(--text-scale)); font-weight: 800; padding: 0; }
+.memo-title { flex: 1; min-width: 0; height: 28px; border: none; outline: none; background: transparent; color: var(--ink); font-size: 15px; font-weight: 800; padding: 0; }
 .memo-title::placeholder { color: rgba(0,0,0,0.3); font-weight: 700; }
 .memo-tool { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 5px; height: 28px; min-width: 28px; padding: 0 10px; border: none; border-radius: 14px; background: rgba(0,0,0,0.06); color: #444; font-size: 12px; font-weight: 700; cursor: pointer; }
 .memo-tool:hover { background: rgba(0,0,0,0.12); }
@@ -444,7 +443,7 @@ input[type=range] { flex-grow: 1; accent-color: var(--accent); }
 .memo-card:not(.selected) .memo-resize { display: none; }
 .memo-swatch { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.15); cursor: pointer; }
 .memo-swatch.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #111; }
-.memo-text { width: 100%; height: 150px; border: none; outline: none; resize: none; background: transparent; color: #222; font-size: calc(15px * var(--text-scale)); line-height: 1.5; }
+.memo-text { width: 100%; height: 150px; border: none; outline: none; resize: none; background: transparent; color: #222; font-size: 15px; line-height: 1.5; }
 .memo-text::placeholder { color: rgba(0,0,0,0.35); }
 /* 오른쪽 아래 크기 조절 손잡이(빗금 모양) */
 .memo-resize { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; cursor: nwse-resize; touch-action: none; border-radius: 0 0 16px 0;

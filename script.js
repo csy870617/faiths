@@ -1,4 +1,4 @@
-// script.js - v191 (홈 분류 탭 복구)
+// script.js - v192 (글자 크기 조정 제거)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -1127,19 +1127,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bannerCloseBtn) bannerCloseBtn.onclick = () => installBanner.classList.remove('show');
     if (bannerNeverBtn) bannerNeverBtn.onclick = () => { installBanner.classList.remove('show'); localStorage.setItem('installBannerHidden', 'true'); };
 
-    const fontSizeSlider = document.getElementById('font-size-slider');
-    // 저장소(로컬/클라우드)에 손상된 값이 있어도 글자 크기가 깨지지 않도록
-    // 슬라이더 범위(0.9~1.3) 안의 숫자만 통과시킨다. 범위 밖/비숫자는 null.
-    const sanitizeTextScale = (value) => {
-        const n = parseFloat(value);
-        if (isNaN(n) || n < 0.9 || n > 1.3) return null;
-        return String(n);
-    };
-    if (fontSizeSlider) {
-        const savedScale = sanitizeTextScale(localStorage.getItem('textScale'));
-        if (savedScale) { document.documentElement.style.setProperty('--text-scale', savedScale); fontSizeSlider.value = savedScale; }
-        fontSizeSlider.oninput = (e) => { const scale = e.target.value; document.documentElement.style.setProperty('--text-scale', scale); localStorage.setItem('textScale', scale); if (window.scheduleSettingsSync) window.scheduleSettingsSync(); };
-    }
     const installAppBtn = document.getElementById('install-app-btn');
     if (installAppBtn) {
         installAppBtn.onclick = () => {
@@ -1533,12 +1520,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.viewMode === 'grid' || data.viewMode === 'list') {
                 setViewMode(data.viewMode);
             }
-            const cloudScale = sanitizeTextScale(data.textScale);
-            if (cloudScale) {
-                document.documentElement.style.setProperty('--text-scale', cloudScale);
-                localStorage.setItem('textScale', cloudScale);
-                if (fontSizeSlider) fontSizeSlider.value = cloudScale;
-            }
             // 메모: 클라우드 쪽이 더 최근이면 받아오고, 이 기기가 더 최근이면 아래에서 올린다.
             // 지금 메모를 입력 중이면 덮어쓰지 않고 다음 동기화 때 반영한다.
             const cloudMemosAt = Number(data.memosUpdatedAt) || 0;
@@ -1561,7 +1542,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const s = {
             hiddenCards: readHiddenCards(),
             viewMode: localStorage.getItem('viewMode') || 'list',
-            textScale: sanitizeTextScale(localStorage.getItem('textScale')) || '1',
             updatedAt: Date.now()
         };
         const order = safeParseJSON(localStorage.getItem('menuOrder'), null);
