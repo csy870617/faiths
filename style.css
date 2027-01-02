@@ -163,6 +163,11 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .banner-graphic { position: absolute; right: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 .banner-graphic svg { position: absolute; overflow: visible; right: -14px; bottom: -34px; width: 138px; height: 138px; }
 
+/* 분류 탭: 연한 회색 알약, 고른 탭만 분홍 */
+.tabs { display: flex; gap: 9px; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px; }
+.tab { flex-shrink: 0; border: none; background: #F5F6F9; color: var(--accent); font-size: calc(14.5px * var(--text-scale)); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; padding: 11px 19px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.tab.active { background: #FC4F8C; color: white; }
+
 /* ---- 4. 리스트 및 카드 스타일 ---- */
 .list-container { display: flex; flex-direction: column; gap: 2px; padding: 8px; margin-bottom: 32px; width: 100%; background: var(--panel); border-radius: 22px; }
 .list-card { display: flex; align-items: center; background: transparent; padding: 11px 10px; border-radius: 16px; cursor: pointer; transition: background-color 0.2s; width: 100%; touch-action: pan-y; }
@@ -222,7 +227,7 @@ body.move-mode .btn-go::after { width: 18px; height: 12px; border: none; transfo
 .sortable-drag .hide-badge { display: none; }
 body.move-mode #hide-toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 body.card-dragging .bottom-bar { opacity: 0 !important; pointer-events: none; }
-.list-card.user-hidden { display: none !important; }
+.list-card.user-hidden, .list-card.tab-filtered { display: none !important; }
 @keyframes wiggle { 0% { transform: rotate(-2deg); } 100% { transform: rotate(2deg); } }
 
 /* ---- 5. 설치 배너 ---- */
