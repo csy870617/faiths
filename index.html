@@ -36,7 +36,7 @@
 
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     
-    <link rel="stylesheet" href="style.css?v=186">
+    <link rel="stylesheet" href="style.css?v=187">
 
     <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -165,12 +165,12 @@
                 <div class="video-container">
                     <div id="youtube-player"></div>
                 </div>
-                <div class="player-info"><p class="copyright-notice">이 콘텐츠는 제작자의 유튜브 채널을 통해 재생되며,<br>저작권과 모든 권리는 원 제작자에게 있습니다.</p></div>
+                <div class="player-song"><p id="player-song">곡을 고르고 있어요</p><span id="player-channel"></span></div>
                 <div class="player-buttons">
-                    <button id="shuffle-play-btn" class="action-btn">다른 플리</button>
-                    <button id="back-to-menu-btn" class="action-btn secondary">다른 주제</button>
-                    <button id="youtube-open-btn" class="action-btn youtube-btn">유튜브</button>
+                    <button id="shuffle-play-btn" class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 4l3.5 3.500L17 11"/><path d="M20.500 7.500H17c-2.600 0-4 1.500-5.300 4.500S9 16.500 6.500 16.500h-3"/><path d="M17 13l3.500 3.500L17 20"/><path d="M20.500 16.500H17c-1.400 0-2.500-.500-3.400-1.400M3.500 7.500h3c1.300 0 2.300.400 3.100 1.200"/></svg>다른 플리</button>
+                    <button id="back-to-menu-btn" class="action-btn secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/></svg>다른 주제</button>
                 </div>
+                <div class="player-info"><p class="copyright-notice">제작자의 유튜브 채널을 통해 재생되며,<br>저작권과 모든 권리는 원 제작자에게 있습니다.</p></div>
                 <!-- 최소화 시 화면 하단에 표시되는 재생바 -->
                 <div id="playbar" class="playbar">
                     <div class="playbar-body">
@@ -255,7 +255,7 @@
     <div id="hide-toast" class="bottom-bar" role="status"><span id="hide-toast-text"></span><button id="hide-undo-btn">되돌리기</button></div>
 
     <script src="playlist.js?v=154"></script>
-    <script src="script.js?v=198"></script>
+    <script src="script.js?v=199"></script>
 
     <script>
         // script.js 로드 실패 시에도 로딩 화면이 영원히 남지 않도록 하는 안전장치
