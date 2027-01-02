@@ -1,4 +1,4 @@
-// script.js - v195 (CCM 플리의 프리미엄 안내 제거)
+// script.js - v196 (최소화 재생바 디자인)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -98,7 +98,7 @@ function onPlayerReady(event) {
 function onPlayerStateChange(event) {
     const playPauseBtn = document.getElementById('playbar-play');
     if (playPauseBtn) {
-        if (event.data == YT.PlayerState.PLAYING) { playPauseBtn.innerText = "⏸"; } else { playPauseBtn.innerText = "▶"; }
+        playPauseBtn.classList.toggle('playing', event.data == YT.PlayerState.PLAYING); // 아이콘 전환은 style.css
     }
     // 정상 재생이 시작되면 연속 오류 카운터를 초기화하고, 하단 재생바의
     // 곡 제목과 썸네일을 현재 영상 기준으로 갱신한다.
@@ -108,11 +108,14 @@ function onPlayerStateChange(event) {
             const d = (typeof player.getVideoData === 'function') ? player.getVideoData() : null;
             if (d) {
                 const t = document.getElementById('playbar-title');
-                if (t && d.title) t.innerText = d.title;
+                if (t && d.title) {
+                    t.innerText = d.title;
+                    const sub = document.getElementById('playbar-sub'), topic = document.getElementById('player-title');
+                    if (sub && topic) sub.innerText = topic.innerText; // 곡 제목 아래에는 주제명
+                }
                 const th = document.getElementById('playbar-thumb');
                 if (th && d.video_id) {
-                    th.onerror = () => { th.style.visibility = 'hidden'; };
-                    th.style.visibility = 'visible';
+                    th.onerror = () => { th.onerror = null; th.src = 'icon/4.png'; }; // 못 불러오면 CCM 아이콘
                     th.src = 'https://img.youtube.com/vi/' + d.video_id + '/mqdefault.jpg';
                 }
             }
@@ -191,7 +194,7 @@ window.playRandomVideo = (category, title) => {
             const pbTitle = document.getElementById('playbar-title');
             const pbSub = document.getElementById('playbar-sub');
             if (pbTitle) pbTitle.innerText = title;
-            if (pbSub) pbSub.innerText = title;
+            if (pbSub) pbSub.innerText = 'CCM 플리'; // 제목과 같은 글이 두 번 나오지 않게 한다
         }
         if (ccmMenuView) ccmMenuView.style.display = 'none';
         if (ccmPlayerView) ccmPlayerView.style.display = 'block';
@@ -400,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const bw = floatingCloseBtn.offsetWidth || 36, bh = floatingCloseBtn.offsetHeight || 36;
         // 최소화 재생바가 떠 있으면 버튼이 그 뒤에 가려지지 않도록 재생바 위까지만 허용
         const playbar = document.body.classList.contains('ccm-mini') ? document.getElementById('playbar') : null;
-        const reserved = playbar ? playbar.offsetHeight : 0;
+        const reserved = playbar ? Math.max(0, window.innerHeight - playbar.getBoundingClientRect().top) : 0;
         const maxLeft = Math.max(0, window.innerWidth - bw);
         const maxTop = Math.max(0, window.innerHeight - reserved - bh);
         return { left: Math.min(Math.max(0, left), maxLeft), top: Math.min(Math.max(0, top), maxTop) };
@@ -868,12 +871,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 하단 재생바 시크바: 진행률 표시 + 탭/드래그로 위치 이동
     const playbarSeek = document.getElementById('playbar-seek');
-    const SEEK_ACCENT = ((getComputedStyle(document.documentElement).getPropertyValue('--brand-color') || '#5f27cd').trim()) || '#5f27cd';
     let seekDragging = false;
     const paintSeek = (pct) => {
         if (!playbarSeek) return;
         const p = Math.max(0, Math.min(100, pct));
-        playbarSeek.style.background = 'linear-gradient(to right, ' + SEEK_ACCENT + ' 0%, ' + SEEK_ACCENT + ' ' + p + '%, rgba(255,255,255,0.22) ' + p + '%, rgba(255,255,255,0.22) 100%)';
+        playbarSeek.style.setProperty('--seek', p + '%');
     };
     const updatePlaybarProgress = () => {
         // 최소화(재생바) 상태에서만, 드래그 중이 아닐 때 진행률을 갱신한다.
