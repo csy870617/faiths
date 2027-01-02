@@ -1,4 +1,4 @@
-// script.js - v189 (길게 누르면 메뉴 없이 바로 옮기기·숨기기 모드)
+// script.js - v190 (설정 화면 단순화)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -920,8 +920,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 메모 영역은 기본으로 숨겨 두고(기존 사용자 포함), 사용자가 설정에서 켰을 때만 보인다
     // (localStorage 'memoEnabled'). 숨겨도 써 둔 메모 내용은 그대로 남아 있다.
     const isMemoEnabled = () => localStorage.getItem('memoEnabled') === 'true';
-    const memoOnBtn = document.getElementById('memo-on');
-    const memoOffBtn = document.getElementById('memo-off');
+    const memoToggle = document.getElementById('memo-toggle');
+    const hiddenAppSection = document.getElementById('hidden-app-section');
     const hiddenAppList = document.getElementById('hidden-app-list');
     const cardTitle = (card) => { const t = card.querySelector('.text-box h3'); return t ? t.textContent : ''; };
     const setCardHidden = (id, hide) => {
@@ -938,24 +938,21 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('#main-list .list-card').forEach(card => {
             if (!hiddenList.includes(card.id)) return;
             const row = document.createElement('div');
-            row.className = 'hidden-app-row';
+            row.className = 'settings-row hidden-app-row';
             const icon = card.querySelector('.app-icon-img');
             if (icon) { const img = document.createElement('img'); img.src = icon.src; img.alt = ''; row.appendChild(img); }
             const name = document.createElement('span');
+            name.className = 'settings-label';
             name.textContent = cardTitle(card);
             const btn = document.createElement('button');
             btn.className = 'small-btn';
-            btn.textContent = '다시 보이기';
+            btn.textContent = '보이기';
             btn.onclick = () => setCardHidden(card.id, false);
             row.append(name, btn);
             hiddenAppList.appendChild(row);
         });
-        if (!hiddenAppList.children.length) {
-            const p = document.createElement('p');
-            p.className = 'setting-hint';
-            p.textContent = '숨긴 앱이 없습니다. 홈에서 앱을 길게 누르면 옮기거나 숨길 수 있어요.';
-            hiddenAppList.appendChild(p);
-        }
+        // 숨긴 앱이 없으면 칸 자체를 보이지 않는다
+        if (hiddenAppSection) hiddenAppSection.style.display = hiddenAppList.children.length ? '' : 'none';
     };
     const applyHiddenStatus = () => {
         const hiddenList = readHiddenCards().filter(id => !UNHIDEABLE_CARDS.includes(id));
@@ -966,8 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const memoSec = document.getElementById('memo-section');
         if (memoSec) memoSec.classList.toggle('user-hidden', !isMemoEnabled());
-        if (memoOnBtn) memoOnBtn.classList.toggle('active', isMemoEnabled());
-        if (memoOffBtn) memoOffBtn.classList.toggle('active', !isMemoEnabled());
+        if (memoToggle) memoToggle.checked = isMemoEnabled();
         renderHiddenApps(hiddenList);
     };
     applyHiddenStatus();
@@ -979,8 +975,7 @@ document.addEventListener('DOMContentLoaded', () => {
         applyHiddenStatus();
         if (window.scheduleSettingsSync) window.scheduleSettingsSync();
     };
-    if (memoOnBtn) memoOnBtn.onclick = () => setMemoEnabled(true);
-    if (memoOffBtn) memoOffBtn.onclick = () => setMemoEnabled(false);
+    if (memoToggle) memoToggle.onchange = () => setMemoEnabled(memoToggle.checked);
 
     // ===== 앱 길게 누르기: 그대로 끌면 이동, 가만히 누르고 있으면 옮기기·숨기기 모드 =====
     const moveBar = document.getElementById('move-bar');
@@ -1392,6 +1387,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (googleSigninArea) googleSigninArea.style.display = loggedIn ? 'none' : 'flex';
         if (googleAccount) googleAccount.style.display = loggedIn ? 'flex' : 'none';
         if (googleAccountEmail) googleAccountEmail.textContent = loggedIn ? payload.email : '';
+        if (googleLoginHint) googleLoginHint.style.display = loggedIn ? 'none' : '';
         if (!loggedIn) renderGoogleButton();
         if (loggedIn) setReauthHint(false);
     };
