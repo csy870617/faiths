@@ -165,17 +165,13 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .light-bloom-1 { position: absolute; width: 200px; height: 200px; background: radial-gradient(circle, rgba(153, 128, 250, 0.4) 0%, rgba(255,255,255,0) 70%); top: -80px; right: -50px; filter: blur(30px); mix-blend-mode: screen; }
 .light-bloom-2 { position: absolute; width: 180px; height: 180px; background: radial-gradient(circle, rgba(217, 128, 250, 0.3) 0%, rgba(255,255,255,0) 70%); bottom: -60px; right: 20px; filter: blur(40px); mix-blend-mode: screen; }
 
-.home-toolbar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 20px; width: 100%; gap: 10px; }
-.header-buttons { display: flex; gap: 8px; }
-.icon-btn { background: white; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; color: #444; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 0 0 1px var(--line); flex-shrink: 0; transition: all 0.2s; }
-.icon-btn svg { width: 19px; height: 19px; display: block; }
-.icon-btn.active { background: var(--ink); color: white; }
-
 /* ---- 4. 리스트 및 카드 스타일 ---- */
 .list-container { display: flex; flex-direction: column; gap: 8px; padding-bottom: 40px; width: 100%; }
 .list-card { display: flex; align-items: center; background: white; padding: 12px 14px; border-radius: 22px; box-shadow: var(--shadow-card); border: 1px solid var(--line); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; width: 100%; touch-action: pan-y; }
 .list-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(45, 27, 105, 0.09); }
 .list-card:active { transform: scale(0.985); }
+.settings-icon { position: relative; background: linear-gradient(145deg, #8B90A0, #4B5063); }
+.settings-icon svg { width: 54%; height: 54%; display: block; }
 .share-card { background: #FFFCEB; border: 1px solid rgba(214, 170, 0, 0.16); }
 
 .app-icon-img { width: 46px; height: 46px; border-radius: 14px; margin-right: 14px; object-fit: cover; box-shadow: 0 3px 8px rgba(45, 27, 105, 0.12); flex-shrink: 0; }
@@ -214,14 +210,11 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
     user-select: none;
     pointer-events: none; /* 이미지가 롱프레스 대상이 되지 않게 함(클릭·드래그는 카드 단위로 처리) */
 }
-body.hide-mode .list-card { animation: wiggle 0.25s infinite alternate ease-in-out; }
-body.hide-mode .list-card { border: none; opacity: 1; }
-body.hide-mode .app-icon-img, body.hide-mode .icon-box { border: 2px dashed #ff6b6b; }
-body.hide-mode .btn-go { display: none; }
+/* 순서 옮기기: 끌기 위치 계산에 영향이 없도록 카드가 아니라 아이콘만 흔든다 */
+body.move-mode .list-card { cursor: grab; }
+body.move-mode .app-icon-img, body.move-mode .icon-box { animation: wiggle 0.25s infinite alternate ease-in-out; }
+body.move-mode .btn-go { visibility: hidden; }
 .list-card.user-hidden { display: none !important; }
-body.hide-mode .list-card.user-hidden { display: flex !important; opacity: 0.4; filter: grayscale(100%); animation: none; }
-body.hide-mode #card-share, body.hide-mode #card-market { animation: none; opacity: 1; filter: none; cursor: default; }
-body.hide-mode #card-share .app-icon-img, body.hide-mode #card-share .icon-box, body.hide-mode #card-market .app-icon-img, body.hide-mode #card-market .icon-box { border: none; }
 @keyframes wiggle { 0% { transform: rotate(-2deg); } 100% { transform: rotate(2deg); } }
 
 /* ---- 5. 설치 배너 ---- */
@@ -332,15 +325,36 @@ body.ccm-mini .floating-close-btn-bottom { bottom: calc(89px + env(safe-area-ins
 body.ccm-mini .install-banner.show { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 
 
-/* 헤더의 원형 구글 로그인 버튼 (숨기기/설정 버튼 옆) */
-.google-login-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
-.google-login-area { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; }
-.google-login-area > div { transform: scale(0.9); transform-origin: center; }
-/* 재로그인이 필요할 때 팝업 대신 버튼 위에 살짝 표시만 하는 점 */
-.google-reauth-dot { position: absolute; top: -1px; right: -1px; width: 10px; height: 10px; border-radius: 50%; background: #f5a623; box-shadow: 0 0 0 2px #fff; display: none; pointer-events: none; }
+/* 설정 창의 구글 로그인 */
+.google-login-area { display: flex; justify-content: center; min-height: 44px; }
+.google-account { align-items: center; gap: 10px; background: #f1f3f5; padding: 10px 12px; border-radius: 16px; }
+.google-account svg { flex-shrink: 0; }
+.google-account-email { flex: 1; min-width: 0; font-size: 14px; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 재로그인이 필요할 때 팝업 대신 설정 아이콘에 살짝 표시만 하는 점 */
+.google-reauth-dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #f5a623; box-shadow: 0 0 0 2px #fff; display: none; pointer-events: none; }
 .google-reauth-dot.show { display: block; }
-.google-status-btn { position: relative; }
-.google-status-btn .google-badge { position: absolute; top: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background: #2ecc71; color: #fff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+/* 설정 창의 작은 버튼·안내 글·숨긴 앱 목록 */
+.small-btn { flex-shrink: 0; border: none; background: white; color: var(--ink); font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.setting-hint { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 8px; word-break: keep-all; }
+.hidden-app-list { display: flex; flex-direction: column; gap: 8px; }
+.hidden-app-list .setting-hint { margin-top: 0; }
+.hidden-app-row { display: flex; align-items: center; gap: 10px; background: #f1f3f5; padding: 8px 10px; border-radius: 14px; }
+.hidden-app-row img { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; }
+.hidden-app-row span { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 앱을 길게 누르면 뜨는 메뉴 */
+.card-menu-overlay { background: rgba(24, 16, 52, 0.18); transition-duration: 0.15s; }
+.card-menu-box { position: fixed; width: 190px; background: white; border-radius: 18px; padding: 8px; box-shadow: 0 16px 44px rgba(24, 16, 52, 0.28); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.card-menu-title { padding: 8px 12px 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-menu-btn { display: block; width: 100%; border: none; background: none; text-align: left; padding: 13px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.card-menu-btn:hover, .card-menu-btn:active { background: #F3F1F9; }
+
+/* 화면 아래 안내 줄(순서 옮기기 중 · 숨긴 뒤 되돌리기) */
+.bottom-bar { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); width: calc(100% - 32px); max-width: 420px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--ink); color: white; padding: 12px 12px 12px 18px; border-radius: 18px; font-size: 14px; font-weight: 500; word-break: keep-all; box-shadow: 0 12px 32px rgba(24, 16, 52, 0.3); z-index: 15000; opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+.bottom-bar.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.bottom-bar button { flex-shrink: 0; border: none; background: white; color: var(--ink); font-size: 14px; font-weight: 700; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
+body.ccm-mini .bottom-bar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 
 /* ---- 7. 설정 및 기타 ---- */
 .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
@@ -480,11 +494,8 @@ input[type=range] { flex-grow: 1; accent-color: var(--brand-color); }
 /* 오른쪽 아래 크기 조절 손잡이(빗금 모양) */
 .memo-resize { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; cursor: nwse-resize; touch-action: none; border-radius: 0 0 16px 0;
     background: linear-gradient(135deg, transparent 0 55%, rgba(0,0,0,0.28) 55% 62%, transparent 62% 72%, rgba(0,0,0,0.28) 72% 79%, transparent 79%); }
-/* 숨기기 모드: 메모 영역 전체를 한 번에 숨기거나 보이게 한다(안쪽 편집은 막음) */
+/* 설정에서 메모장을 켜지 않으면 숨긴다 */
 .memo-section.user-hidden { display: none; }
-body.hide-mode .memo-section { border: 2px dashed #ff6b6b; border-radius: 24px; padding: 10px; cursor: pointer; }
-body.hide-mode .memo-section > * { pointer-events: none; }
-body.hide-mode .memo-section.user-hidden { display: block; opacity: 0.4; filter: grayscale(100%); }
 /* 길게 눌러 순서 바꾸기: 놓일 자리(ghost)와 끌고 있는 메모 */
 .memo-ghost { opacity: 0.35; }
 .memo-drag { opacity: 1 !important; box-shadow: 0 15px 30px rgba(0,0,0,0.2); transform: rotate(1.5deg); }
