@@ -36,7 +36,7 @@
 
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     
-    <link rel="stylesheet" href="style.css?v=180">
+    <link rel="stylesheet" href="style.css?v=181">
 
     <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -84,11 +84,14 @@
             <div class="banner-graphic"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#BFEBFA"/><stop offset="1" stop-color="#7CC6E6"/></linearGradient><linearGradient id="bg2" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#6C9BFF"/><stop offset="1" stop-color="#2F5BE0"/></linearGradient><linearGradient id="bg3" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E3F3"/></linearGradient><linearGradient id="bg4" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#FFC9CC"/><stop offset="1" stop-color="#F7959F"/></linearGradient></defs><g transform="rotate(-14 60 60)"><rect x="7" y="7" width="50" height="50" rx="15" fill="url(#bg1)"/><ellipse cx="24" cy="18" rx="10" ry="3.5" fill="#fff" opacity=".45"/><rect x="63" y="7" width="50" height="50" rx="15" fill="url(#bg2)"/><ellipse cx="80" cy="18" rx="10" ry="3.5" fill="#fff" opacity=".45"/><rect x="7" y="63" width="50" height="50" rx="15" fill="url(#bg3)"/><ellipse cx="24" cy="74" rx="10" ry="3.5" fill="#fff" opacity=".45"/><rect x="63" y="63" width="50" height="50" rx="15" fill="url(#bg4)"/><ellipse cx="80" cy="74" rx="10" ry="3.5" fill="#fff" opacity=".45"/></g></svg></div>
         </header>
 
-        <div class="tabs" role="group" aria-label="앱 분류">
-            <button class="tab active" data-filter="all" aria-pressed="true">전체</button>
-            <button class="tab" data-filter="faith" aria-pressed="false">크리스천</button>
-            <button class="tab" data-filter="growth" aria-pressed="false">성장</button>
-            <button class="tab" data-filter="tools" aria-pressed="false">도구</button>
+        <div class="tab-bar">
+            <div class="tabs" role="group" aria-label="앱 분류">
+                <button class="tab active" data-filter="all" aria-pressed="true">전체</button>
+                <button class="tab" data-filter="faith" aria-pressed="false">크리스천</button>
+                <button class="tab" data-filter="growth" aria-pressed="false">성장</button>
+                <button class="tab" data-filter="tools" aria-pressed="false">도구</button>
+            </div>
+            <button id="settings-btn" class="settings-tab" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="google-reauth-dot" class="google-reauth-dot"></span></button>
         </div>
 
         <div class="list-container" id="main-list">
@@ -121,7 +124,6 @@
             <div class="list-card" id="card-converter" data-category="tools" data-link="https://csy870617.github.io/Converter/"><img src="icon/19.png" alt="파일변환" class="app-icon-img"><div class="text-box"><h3>파일변환</h3><p>여러 형식의 파일을 간편하게 변환</p></div><button class="btn-go">→</button></div>
             <div class="list-card" id="card-youdown" data-category="tools" data-link="https://csy870617.github.io/youdown/"><img src="icon/20.png" alt="Youdown" class="app-icon-img"><div class="text-box"><h3>Youdown</h3><p>유튜브 영상·음원을 내 컴퓨터에 저장</p></div><button class="btn-go">→</button></div>
             <div class="list-card share-card" id="card-share" data-category="share"><div class="icon-box share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></div><div class="text-box"><h3>함께 성장할 친구 초대</h3><p>이 플랫폼을 친구에게 공유하기</p></div><button class="btn-go">→</button></div>
-            <div class="list-card" id="card-settings"><div class="icon-box settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="google-reauth-dot" class="google-reauth-dot"></span></div><div class="text-box"><h3>설정</h3><p>로그인, 화면 모드, 메모장, 숨긴 앱</p></div><button class="btn-go">→</button></div>
         </div>
 
         <!-- 홈 화면 메모장: 추가/삭제, 제목, 크기(모서리 끌기, 정해진 단계)·색 변경, 손잡이를 길게 눌러 순서 이동 -->
@@ -266,7 +268,7 @@
     <div id="hide-toast" class="bottom-bar" role="status"><span id="hide-toast-text"></span><button id="hide-undo-btn">되돌리기</button></div>
 
     <script src="playlist.js?v=153"></script>
-    <script src="script.js?v=192"></script>
+    <script src="script.js?v=193"></script>
 
     <script>
         // script.js 로드 실패 시에도 로딩 화면이 영원히 남지 않도록 하는 안전장치
