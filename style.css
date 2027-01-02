@@ -277,16 +277,6 @@ body.card-dragging .bottom-bar { opacity: 0 !important; pointer-events: none; }
 .action-btn.youtube-btn { background: #FF0000; color: #fff; box-shadow: 0 4px 12px rgba(255, 0, 0, 0.25); }
 .action-btn.youtube-btn:hover { background: #d90000; transform: translateY(-2px); }
 
-.header-settings-btn {
-    background: none;
-    border: none;
-    font-size: 18px;
-    cursor: pointer;
-    color: var(--muted);
-    padding: 5px;
-    transition: 0.2s;
-}
-.header-settings-btn:hover { color: var(--ink); transform: rotate(45deg); }
 
 /* 최소화 모드: 화면 하단 재생바만 표시하고 홈 화면은 그대로 사용 가능 */
 .modal-overlay.mini-mode { background: transparent; pointer-events: none; align-items: flex-end; justify-content: center; }
