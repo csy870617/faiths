@@ -95,6 +95,25 @@ function onPlayerReady(event) {
     }
 }
 
+// ── 유튜브 앱으로 듣기 ──
+// 앱 안의 유튜브 창은 브라우저가 로그인 정보를 막으면 프리미엄이어도 광고가 나온다(앱에서 풀 수 없다).
+// 그래서 스위치를 켜 두면 주제를 누를 때 로그인되어 있는 유튜브 앱(또는 새 창)에서 바로 재생한다.
+const CCM_YT_KEY = 'faiths_ccm_open_youtube';
+function ccmOpensYouTube() { try { return localStorage.getItem(CCM_YT_KEY) === '1'; } catch (e) { return false; } }
+function ccmListId(category) {
+    const entry = (typeof CCM_PLAYLIST !== 'undefined') ? CCM_PLAYLIST[category] : null;
+    const info = (typeof entry === 'string') ? getYouTubeIdInfo(entry) : null;
+    return info && info.type === 'playlist' ? info.id : null;
+}
+function openCcmInYouTube(category) {
+    const id = ccmListId(category);
+    if (!id) return false;
+    const songs = (typeof CCM_START_SONGS !== 'undefined' && CCM_START_SONGS[id]) ? CCM_START_SONGS[id].split(' ') : [];
+    const video = songs.length ? songs[Math.floor(Math.random() * songs.length)] : null;
+    window.open(video ? 'https://www.youtube.com/watch?v=' + video + '&list=' + id : 'https://www.youtube.com/playlist?list=' + id, '_blank');
+    return true;
+}
+
 function onPlayerStateChange(event) {
     const playPauseBtn = document.getElementById('playbar-play');
     if (playPauseBtn) {
@@ -626,6 +645,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeIosModalBtn = document.getElementById('close-ios-modal');
     const closeSettingsBtn = document.getElementById('close-settings-modal');
     const moodBtns = document.querySelectorAll('.mood-btn');
+    const ccmYtSwitch = document.getElementById('ccm-yt-switch');
+    if (ccmYtSwitch) {
+        ccmYtSwitch.checked = ccmOpensYouTube();
+        ccmYtSwitch.addEventListener('change', () => {
+            try { localStorage.setItem(CCM_YT_KEY, ccmYtSwitch.checked ? '1' : '0'); } catch (e) {}
+        });
+    }
     const bibleLinkBtns = document.querySelectorAll('.bible-link-btn');
 
 
@@ -647,6 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = btn.getAttribute('data-key');
             const titleSpan = btn.querySelector('span:last-child');
             const title = titleSpan ? titleSpan.innerText : '';
+            if (ccmOpensYouTube() && openCcmInYouTube(key)) return;
             currentCategory = key;
             lastVideoUrl = null; 
             playRandomVideo(key, title); 
