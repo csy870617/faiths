@@ -1,4 +1,4 @@
-// script.js - v192 (글자 크기 조정 제거)
+// script.js - v193 (설정을 탭 줄로 이동)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -823,6 +823,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalOverlay) modalOverlay.onclick = (e) => { if (!modalOverlay.classList.contains('mini-mode') && e.target === modalOverlay) { handleCloseBtnClick(modalOverlay); } };
     if (closeIosModalBtn) closeIosModalBtn.onclick = () => handleCloseBtnClick(iosModal);
     if (iosModal) iosModal.onclick = (e) => { if (e.target === iosModal) handleCloseBtnClick(iosModal); };
+    const settingsBtn = document.getElementById('settings-btn');
+    if (settingsBtn) settingsBtn.onclick = () => { openModal(settingsModal); renderGoogleButton(); };
     if (closeSettingsBtn) closeSettingsBtn.onclick = () => handleCloseBtnClick(settingsModal);
     if (settingsModal) settingsModal.onclick = (e) => { if (e.target === settingsModal) handleCloseBtnClick(settingsModal); };
 
@@ -911,7 +913,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 숨기기 UI에서 금지된 카드(친구 초대 등)는 클라우드 동기화나 손상된 저장값에
     // 들어 있어도 숨겨지지 않도록 적용 시점에 한 번 더 거른다.
-    const UNHIDEABLE_CARDS = ['card-share', 'card-market', 'card-settings'];
+    const UNHIDEABLE_CARDS = ['card-share', 'card-market'];
     // 저장값이 손상돼 배열이 아니어도(.includes 오류 방지) 항상 배열로 읽는다.
     const readHiddenCards = () => {
         const raw = safeParseJSON(localStorage.getItem('hiddenCards'), []);
@@ -1085,9 +1087,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const shareUrl = 'https://csy870617.github.io/faiths/';
                 if (navigator.share) { try { await navigator.share({ url: shareUrl }); return; } catch (err) {} }
                 try { await navigator.clipboard.writeText(shareUrl); alert('주소가 복사되었습니다!'); } catch (err) { prompt('주소:', shareUrl); }
-            } else if (card.id === 'card-settings') {
-                openModal(settingsModal);
-                renderGoogleButton();
             } else if (card.id === 'card-bible') {
                 openModal(bibleModal);
             } else {
@@ -1136,7 +1135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // 분류 탭: 고른 분류의 앱만 보여 준다. 친구 초대·설정은 '전체'에서만 보인다.
+    // 분류 탭: 고른 분류의 앱만 보여 준다. 친구 초대는 '전체'에서만 보인다.
     const tabs = document.querySelectorAll('.tab');
     tabs.forEach(tab => {
         tab.onclick = () => {

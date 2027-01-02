@@ -164,17 +164,24 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .banner-graphic svg { position: absolute; overflow: visible; right: -14px; bottom: -34px; width: 138px; height: 138px; }
 
 /* 분류 탭: 연한 회색 알약, 고른 탭만 분홍 */
-.tabs { display: flex; gap: 9px; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px; }
+.tab-bar { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
+.tabs { display: flex; gap: 9px; flex: 1; min-width: 0; overflow-x: auto; border-radius: 999px; }
+/* 탭 줄 오른쪽 끝의 설정(톱니바퀴). 좁은 화면에서 탭이 밀려도 항상 보인다 */
+.settings-tab { position: relative; flex-shrink: 0; width: 39px; height: 39px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: #F5F6F9; color: var(--accent); cursor: pointer; transition: background-color 0.2s; }
+.settings-tab:hover { background: #E8EBF1; }
+.settings-tab svg { width: 20px; height: 20px; display: block; }
 .tab { flex-shrink: 0; border: none; background: #F5F6F9; color: var(--accent); font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; padding: 11px 19px; border-radius: 999px; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .tab.active { background: #FC4F8C; color: white; }
+
+/* 좁은 휴대폰에서도 탭 네 개가 모두 보이게 한다 */
+@media (max-width: 385px) { .tabs, .tab-bar { gap: 7px; } .tab { padding: 11px 16px; } }
+@media (max-width: 345px) { .tabs, .tab-bar { gap: 5px; } .tab { padding: 11px 12px; } }
 
 /* ---- 4. 리스트 및 카드 스타일 ---- */
 .list-container { display: flex; flex-direction: column; gap: 2px; padding: 8px; margin-bottom: 32px; width: 100%; background: var(--panel); border-radius: 22px; }
 .list-card { display: flex; align-items: center; background: transparent; padding: 11px 10px; border-radius: 16px; cursor: pointer; transition: background-color 0.2s; width: 100%; touch-action: pan-y; }
 .list-card:hover { background: rgba(255, 255, 255, 0.55); }
 .list-card:active { background: rgba(255, 255, 255, 0.85); }
-.settings-icon { position: relative; background: linear-gradient(145deg, #9AA3B5, #5B6478); }
-.settings-icon svg { width: 54%; height: 54%; display: block; }
 .share-icon { background: linear-gradient(145deg, #FFC46B, #FF8A5C); }
 .share-icon svg { width: 52%; height: 52%; display: block; }
 
@@ -342,7 +349,7 @@ body.ccm-mini .install-banner.show { bottom: calc(64px + env(safe-area-inset-bot
 .google-login-area { display: flex; justify-content: center; min-height: 44px; }
 .google-account-email { flex: 1; min-width: 0; font-size: 15px; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 재로그인이 필요할 때 팝업 대신 설정 아이콘에 살짝 표시만 하는 점 */
-.google-reauth-dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #f5a623; box-shadow: 0 0 0 2px #fff; display: none; pointer-events: none; }
+.google-reauth-dot { position: absolute; top: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background: #f5a623; box-shadow: 0 0 0 2px #fff; display: none; pointer-events: none; }
 .google-reauth-dot.show { display: block; }
 
 /* 설정 창의 작은 버튼·안내 글·숨긴 앱 목록 */
