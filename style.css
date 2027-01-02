@@ -267,7 +267,7 @@ body.card-dragging .bottom-bar { opacity: 0 !important; pointer-events: none; }
 .player-info p { margin-bottom: 8px; }
 .copyright-notice { font-size: 13px; color: #999; letter-spacing: -0.5px; margin-top: 10px; }
 
-/* 플레이어 하단 4버튼을 한 줄로 (다른 플리 · 다른 주제 · 최소화 · 유튜브) */
+/* 플레이어 하단 버튼을 한 줄로 (다른 플리 · 다른 주제 · 유튜브) */
 .player-buttons { display: flex; gap: 8px; justify-content: center; width: 100%; margin-top: 20px; }
 .action-btn { flex: 1; min-width: 0; padding: 12px 4px; border-radius: 14px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 #shuffle-play-btn { background: var(--brand-color); color: white; box-shadow: 0 4px 12px rgba(95, 39, 205, 0.3); }

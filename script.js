@@ -1,4 +1,4 @@
-// script.js - v196 (최소화 재생바 디자인)
+// script.js - v197 (플레이어 바깥을 누르면 최소화)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -616,7 +616,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const ccmPlayerView = document.getElementById('ccm-player-view');
     const backToMenuBtn = document.getElementById('back-to-menu-btn');
     const shufflePlayBtn = document.getElementById('shuffle-play-btn');
-    const floatModeBtn = document.getElementById('float-mode-btn'); // 최소화 버튼
     const playbarExpandBtn = document.getElementById('playbar-expand');
     const playbarPlayBtn = document.getElementById('playbar-play');
     const playbarCloseBtn = document.getElementById('playbar-close');
@@ -695,12 +694,11 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    if (floatModeBtn) {
-        floatModeBtn.onclick = () => {
-            modalOverlay.classList.add('mini-mode');
-            document.body.classList.add('ccm-mini'); // 앱 화면·닫기 버튼을 재생바 위로 올림(style.css)
-        };
-    }
+    // 플레이어를 화면 아래 재생바로 줄인다. 소리는 계속 나온다.
+    const minimizePlayer = () => {
+        modalOverlay.classList.add('mini-mode');
+        document.body.classList.add('ccm-mini'); // 앱 화면·닫기 버튼을 재생바 위로 올림(style.css)
+    };
 
     // 유튜브에서 보기: 현재 주제의 재생목록을 유튜브에서 바로 연다.
     // 현재 재생 중인 곡을 알 수 있으면 그 곡부터 재생목록으로 이어서 열고,
@@ -819,7 +817,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeModalBtn) closeModalBtn.onclick = () => handleCloseBtnClick(modalOverlay);
     if (closeBibleModalBtn) closeBibleModalBtn.onclick = () => handleCloseBtnClick(bibleModal);
     if (bibleModal) bibleModal.onclick = (e) => { if (e.target === bibleModal) handleCloseBtnClick(bibleModal); };
-    if (modalOverlay) modalOverlay.onclick = (e) => { if (!modalOverlay.classList.contains('mini-mode') && e.target === modalOverlay) { handleCloseBtnClick(modalOverlay); } };
+    // 바깥을 누르면: 플레이어가 떠 있을 때는 꺼지지 않고 최소화되고, 주제 고르는 화면에서는 닫힌다.
+    if (modalOverlay) modalOverlay.onclick = (e) => {
+        if (modalOverlay.classList.contains('mini-mode') || e.target !== modalOverlay) return;
+        if (ccmPlayerView && ccmPlayerView.style.display !== 'none') minimizePlayer();
+        else handleCloseBtnClick(modalOverlay);
+    };
     if (closeIosModalBtn) closeIosModalBtn.onclick = () => handleCloseBtnClick(iosModal);
     if (iosModal) iosModal.onclick = (e) => { if (e.target === iosModal) handleCloseBtnClick(iosModal); };
     const settingsBtn = document.getElementById('settings-btn');
