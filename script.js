@@ -1,4 +1,4 @@
-// script.js - v185 (전체 점검: 뒤로가기·닫기·메모 동기화 오류 수정)
+// script.js - v186 (홈 분류 탭 제거)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -1020,21 +1020,6 @@ document.addEventListener('DOMContentLoaded', () => {
             else { alert("이미 설치되어 있거나 브라우저 메뉴에서 설치 가능합니다."); }
         };
     }
-    const tabs = document.querySelectorAll('.tab');
-    tabs.forEach(tab => {
-        tab.onclick = () => {
-            tabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            const filterValue = tab.getAttribute('data-filter');
-            // 인라인 display 대신 클래스로 거른다. (숨기기 모드의 !important 규칙에
-            // 덮여 다른 탭의 숨긴 카드가 보이던 문제 방지)
-            const cards = document.querySelectorAll('.list-card');
-            cards.forEach(card => {
-                const cardCategory = card.getAttribute('data-category');
-                card.classList.toggle('tab-filtered', !(filterValue === 'all' || filterValue === cardCategory));
-            });
-        };
-    });
 
     // ===== 홈 화면 메모장 =====
     // 메모는 [{ id, title, text, color, w, h }] 형태로 localStorage('memos')에 저장한다.
