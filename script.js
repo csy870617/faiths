@@ -1,4 +1,4 @@
-// script.js - v194 (메모 기본 색을 흰색으로)
+// script.js - v195 (CCM 플리의 프리미엄 안내 제거)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -626,10 +626,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const moodBtns = document.querySelectorAll('.mood-btn');
     const bibleLinkBtns = document.querySelectorAll('.bible-link-btn');
 
-    const videoSettingsBtn = document.getElementById('video-settings-btn'); 
-    const cookieGuideModal = document.getElementById('cookie-guide-modal');
-    const closeCookieGuideBtn = document.getElementById('close-cookie-guide-btn');
-    const settingsCookieGuideBtn = document.getElementById('settings-cookie-guide-btn');
 
     const pcDownloadCard = document.getElementById('pc-download-card');
     if (pcDownloadCard) {
@@ -828,15 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeSettingsBtn) closeSettingsBtn.onclick = () => handleCloseBtnClick(settingsModal);
     if (settingsModal) settingsModal.onclick = (e) => { if (e.target === settingsModal) handleCloseBtnClick(settingsModal); };
 
-    if (videoSettingsBtn) {
-        videoSettingsBtn.onclick = (e) => {
-            e.stopPropagation(); 
-            openModal(cookieGuideModal);
-        };
-    }
 
-    if (closeCookieGuideBtn) closeCookieGuideBtn.onclick = () => handleCloseBtnClick(cookieGuideModal);
-    if (cookieGuideModal) cookieGuideModal.onclick = (e) => { if (e.target === cookieGuideModal) handleCloseBtnClick(cookieGuideModal); };
 
 
     // --- 드래그 기능 수정 (PC 지원 최적화) ---
