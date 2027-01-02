@@ -979,7 +979,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ===== 앱 길게 누르기: 그대로 끌면 이동, 가만히 누르고 있으면 옮기기·숨기기 모드 =====
     const moveBar = document.getElementById('move-bar');
-    const moveDoneBtn = document.getElementById('move-done-btn');
     const hideToast = document.getElementById('hide-toast');
     const hideToastText = document.getElementById('hide-toast-text');
     const hideUndoBtn = document.getElementById('hide-undo-btn');
@@ -1008,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.appendChild(badge);
         });
     };
-    // 안내 줄을 모달처럼 열어, 뒤로가기로도 옮기기 모드를 끝낼 수 있게 한다.
+    // 보이지 않는 표시(move-bar)를 모달처럼 열어, 뒤로가기로도 옮기기 모드를 끝낼 수 있게 한다.
     const startMoveMode = () => {
         cancelPress();
         if (!moveBar || isMoveMode || isDragging) return;
@@ -1050,7 +1049,18 @@ document.addEventListener('DOMContentLoaded', () => {
         startMoveMode();
     });
 
-    if (moveDoneBtn) moveDoneBtn.onclick = () => { hideHideToast(); handleCloseBtnClick(moveBar); };
+    // 앱이 아닌 빈 곳을 누르거나 Esc를 누르면 옮기기 모드가 끝난다.
+    // (탭·설정 같은 버튼은 제 할 일을 하고, 앱을 끌어다 놓은 직후의 클릭은 세지 않는다)
+    const endMoveMode = () => { if (isMoveMode) handleCloseBtnClick(moveBar); };
+    document.addEventListener('click', (e) => {
+        if (!isMoveMode || isDragging || suppressCardClick || !e.target.closest) return;
+        if (e.target.closest('.bottom-bar, .modal-overlay, button:not(.hide-badge), a, label')) return;
+        // 휴대폰 브라우저가 가까운 아이콘을 누른 것으로 바꿔 줄 때가 있어, 실제로 누른 자리로 판단한다
+        const at = (e.detail > 0 && lastDown && document.elementFromPoint(lastDown.x, lastDown.y)) || e.target;
+        if (at.closest('.list-card')) return;
+        endMoveMode();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') endMoveMode(); });
     // 휴대폰 브라우저는 아이콘을 눌러도 가까운 − 버튼을 누른 것으로 바꿔 줄 때가 있다.
     // 실제로 누른 위치가 − 버튼 가까이일 때만 숨긴다(키보드로 누른 경우는 그대로 허용).
     const isBadgeTap = (e) => {
