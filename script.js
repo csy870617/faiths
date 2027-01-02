@@ -1,4 +1,4 @@
-// script.js - v186 (홈 분류 탭 제거)
+// script.js - v187 (설정을 앱 카드로, 로그인은 설정 안으로, 길게 눌러 옮기기·숨기기)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -519,6 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const listContainer = document.getElementById('main-list');
     let isDragging = false;
+    let onCardDragStart = null; // 끌기가 시작되면 길게 누르기 메뉴를 닫는다(아래에서 지정)
 
     // 저장된 순서(로컬 또는 클라우드 동기화)를 리스트에 적용한다.
     // 저장 순서에 없던(나중에 새로 추가된) 카드는 맨 위로 튀지 않도록
@@ -553,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // 아이콘(grid) 모드의 2D 배치 + 모바일 터치에서도 재정렬이 안정적으로
             // 동작하도록 포인터 기반 폴백 드래그를 사용한다. (리스트 모드 동작은 동일)
             forceFallback: true, fallbackClass: 'sortable-fallback', fallbackTolerance: 5,
-            onStart: function() { isDragging = true; },
+            onStart: function() { isDragging = true; if (onCardDragStart) onCardDragStart(); },
             onEnd: function (evt) {
                 setTimeout(() => { isDragging = false; }, 100);
                 const order = [];
@@ -564,12 +565,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
-    // 일부 브라우저(안드로이드/삼성·웨일 등)는 CSS 콜아웃을 무시하므로,
-    // 카드 영역의 롱프레스 컨텍스트 메뉴(이미지 공유/저장 등)를 직접 차단한다.
-    document.addEventListener('contextmenu', (e) => {
-        if (e.target.closest && e.target.closest('.list-card')) e.preventDefault();
-    });
 
     const viewListBtn = document.getElementById('view-list');
     const viewGridBtn = document.getElementById('view-grid');
@@ -614,7 +609,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const playbarTitle = document.getElementById('playbar-title');
     
     const ccmBtn = document.getElementById('ccm-btn');
-    const settingsBtn = document.getElementById('settings-btn');
     const closeModalBtn = document.getElementById('close-modal');
     const closeIosModalBtn = document.getElementById('close-ios-modal');
     const closeSettingsBtn = document.getElementById('close-settings-modal');
@@ -817,7 +811,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalOverlay) modalOverlay.onclick = (e) => { if (!modalOverlay.classList.contains('mini-mode') && e.target === modalOverlay) { handleCloseBtnClick(modalOverlay); } };
     if (closeIosModalBtn) closeIosModalBtn.onclick = () => handleCloseBtnClick(iosModal);
     if (iosModal) iosModal.onclick = (e) => { if (e.target === iosModal) handleCloseBtnClick(iosModal); };
-    if (settingsBtn) settingsBtn.onclick = () => openModal(settingsModal);
     if (closeSettingsBtn) closeSettingsBtn.onclick = () => handleCloseBtnClick(settingsModal);
     if (settingsModal) settingsModal.onclick = (e) => { if (e.target === settingsModal) handleCloseBtnClick(settingsModal); };
 
@@ -904,21 +897,54 @@ document.addEventListener('DOMContentLoaded', () => {
         playbarSeek.addEventListener('change', commitSeek);
     }
 
-    const hideModeBtn = document.getElementById('hide-mode-btn');
-    let isHideMode = false;
-    const ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-    const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     // 숨기기 UI에서 금지된 카드(친구 초대 등)는 클라우드 동기화나 손상된 저장값에
     // 들어 있어도 숨겨지지 않도록 적용 시점에 한 번 더 거른다.
-    const UNHIDEABLE_CARDS = ['card-share', 'card-market'];
+    const UNHIDEABLE_CARDS = ['card-share', 'card-market', 'card-settings'];
     // 저장값이 손상돼 배열이 아니어도(.includes 오류 방지) 항상 배열로 읽는다.
     const readHiddenCards = () => {
         const raw = safeParseJSON(localStorage.getItem('hiddenCards'), []);
         return Array.isArray(raw) ? raw : [];
     };
-    // 메모 영역은 기본으로 숨겨 두고(기존 사용자 포함), 사용자가 숨기기 모드에서 켰을 때만 보인다
+    // 메모 영역은 기본으로 숨겨 두고(기존 사용자 포함), 사용자가 설정에서 켰을 때만 보인다
     // (localStorage 'memoEnabled'). 숨겨도 써 둔 메모 내용은 그대로 남아 있다.
     const isMemoEnabled = () => localStorage.getItem('memoEnabled') === 'true';
+    const memoOnBtn = document.getElementById('memo-on');
+    const memoOffBtn = document.getElementById('memo-off');
+    const hiddenAppList = document.getElementById('hidden-app-list');
+    const cardTitle = (card) => { const t = card.querySelector('.text-box h3'); return t ? t.textContent : ''; };
+    const setCardHidden = (id, hide) => {
+        const list = readHiddenCards().filter(x => x !== id);
+        if (hide) list.push(id);
+        localStorage.setItem('hiddenCards', JSON.stringify(list));
+        applyHiddenStatus();
+        if (window.scheduleSettingsSync) window.scheduleSettingsSync();
+    };
+    // 설정 창의 '숨긴 앱' 목록
+    const renderHiddenApps = (hiddenList) => {
+        if (!hiddenAppList) return;
+        hiddenAppList.innerHTML = '';
+        document.querySelectorAll('#main-list .list-card').forEach(card => {
+            if (!hiddenList.includes(card.id)) return;
+            const row = document.createElement('div');
+            row.className = 'hidden-app-row';
+            const icon = card.querySelector('.app-icon-img');
+            if (icon) { const img = document.createElement('img'); img.src = icon.src; img.alt = ''; row.appendChild(img); }
+            const name = document.createElement('span');
+            name.textContent = cardTitle(card);
+            const btn = document.createElement('button');
+            btn.className = 'small-btn';
+            btn.textContent = '다시 보이기';
+            btn.onclick = () => setCardHidden(card.id, false);
+            row.append(name, btn);
+            hiddenAppList.appendChild(row);
+        });
+        if (!hiddenAppList.children.length) {
+            const p = document.createElement('p');
+            p.className = 'setting-hint';
+            p.textContent = '숨긴 앱이 없습니다. 홈에서 앱을 길게 누르면 옮기거나 숨길 수 있어요.';
+            hiddenAppList.appendChild(p);
+        }
+    };
     const applyHiddenStatus = () => {
         const hiddenList = readHiddenCards().filter(id => !UNHIDEABLE_CARDS.includes(id));
         const cards = document.querySelectorAll('.list-card');
@@ -928,31 +954,123 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const memoSec = document.getElementById('memo-section');
         if (memoSec) memoSec.classList.toggle('user-hidden', !isMemoEnabled());
+        if (memoOnBtn) memoOnBtn.classList.toggle('active', isMemoEnabled());
+        if (memoOffBtn) memoOffBtn.classList.toggle('active', !isMemoEnabled());
+        renderHiddenApps(hiddenList);
     };
     applyHiddenStatus();
-    if (hideModeBtn) {
-        hideModeBtn.onclick = () => {
-            isHideMode = !isHideMode;
-            document.body.classList.toggle('hide-mode', isHideMode);
-            if (isHideMode) { hideModeBtn.innerHTML = ICON_CHECK; hideModeBtn.classList.add('active'); }
-            else { hideModeBtn.innerHTML = ICON_EYE_OFF; hideModeBtn.classList.remove('active'); }
-        };
+    const setMemoEnabled = (on) => {
+        localStorage.setItem('memoEnabled', on ? 'true' : 'false');
+        // 이전 방식(숨김 목록의 'memo-section')은 정리한다
+        const hiddenList = readHiddenCards();
+        if (hiddenList.includes('memo-section')) localStorage.setItem('hiddenCards', JSON.stringify(hiddenList.filter(id => id !== 'memo-section')));
+        applyHiddenStatus();
+        if (window.scheduleSettingsSync) window.scheduleSettingsSync();
+    };
+    if (memoOnBtn) memoOnBtn.onclick = () => setMemoEnabled(true);
+    if (memoOffBtn) memoOffBtn.onclick = () => setMemoEnabled(false);
+
+    // ===== 앱 길게 누르기: 그대로 끌면 이동, 가만히 누르고 있으면 메뉴(옮기기·숨기기) =====
+    const cardMenu = document.getElementById('card-menu');
+    const cardMenuBox = document.getElementById('card-menu-box');
+    const cardMenuTitle = document.getElementById('card-menu-title');
+    const cardMenuMove = document.getElementById('card-menu-move');
+    const cardMenuHide = document.getElementById('card-menu-hide');
+    const moveBar = document.getElementById('move-bar');
+    const moveDoneBtn = document.getElementById('move-done-btn');
+    const hideToast = document.getElementById('hide-toast');
+    const hideToastText = document.getElementById('hide-toast-text');
+    const hideUndoBtn = document.getElementById('hide-undo-btn');
+    const LONG_PRESS_MS = 500, PRESS_MOVE_LIMIT = 8;
+    let isMoveMode = false;
+    let menuCard = null, pressTimer = null, pressStart = null, hideToastTimer = null;
+    let pressHeld = false;         // 손가락(마우스)을 아직 떼지 않았는지
+    let suppressCardClick = false; // 길게 누른 뒤 손을 뗄 때 생기는 클릭으로 앱이 열리거나 메뉴가 눌리지 않게 한다
+
+    const cancelPress = () => { clearTimeout(pressTimer); pressTimer = null; };
+    const isCardMenuOpen = () => modalStack.includes(cardMenu);
+    const closeCardMenu = () => { if (isCardMenuOpen()) handleCloseBtnClick(cardMenu); };
+
+    const openCardMenu = (card) => {
+        cancelPress();
+        if (!cardMenu || !cardMenuBox || isMoveMode || isDragging || isCardMenuOpen()) return;
+        menuCard = card;
+        suppressCardClick = pressHeld;
+        if (cardMenuTitle) cardMenuTitle.textContent = cardTitle(card);
+        if (cardMenuHide) cardMenuHide.style.display = UNHIDEABLE_CARDS.includes(card.id) ? 'none' : '';
+        openModal(cardMenu);
+        // 누른 앱 바로 아래에 띄우고, 자리가 모자라면 위에 띄운다
+        const r = card.getBoundingClientRect(), w = cardMenuBox.offsetWidth, h = cardMenuBox.offsetHeight;
+        const left = Math.min(window.innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2));
+        const below = r.bottom + 8;
+        const top = below + h <= window.innerHeight - 12 ? below : Math.max(12, r.top - h - 8);
+        cardMenuBox.style.left = left + 'px';
+        cardMenuBox.style.top = top + 'px';
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+    };
+    onCardDragStart = () => { cancelPress(); suppressCardClick = true; closeCardMenu(); };
+
+    const setMoveMode = (on) => {
+        isMoveMode = on;
+        document.body.classList.toggle('move-mode', on);
+        if (moveBar) moveBar.classList.toggle('show', on);
+    };
+    const hideHideToast = () => { clearTimeout(hideToastTimer); if (hideToast) hideToast.classList.remove('show'); };
+
+    if (listContainer) {
+        listContainer.addEventListener('pointerdown', (e) => {
+            cancelPress();
+            const card = e.target.closest('.list-card');
+            if (!card || !e.isPrimary || e.button !== 0 || isMoveMode) return;
+            pressStart = { x: e.clientX, y: e.clientY };
+            pressTimer = setTimeout(() => openCardMenu(card), LONG_PRESS_MS);
+        });
     }
+    document.addEventListener('pointerdown', () => { pressHeld = true; suppressCardClick = false; }, true);
+    document.addEventListener('pointermove', (e) => {
+        if (pressTimer && pressStart && Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > PRESS_MOVE_LIMIT) cancelPress();
+    }, true);
+    const releasePress = () => { cancelPress(); pressHeld = false; };
+    document.addEventListener('pointerup', releasePress, true);
+    document.addEventListener('pointercancel', releasePress, true);
+    document.addEventListener('scroll', cancelPress, { capture: true, passive: true });
+
+    // 카드 영역의 기본 길게 누르기 메뉴(이미지 공유/저장 등)를 막고, 마우스 오른쪽 클릭·
+    // 안드로이드 길게 누르기에서도 같은 앱 메뉴를 띄운다.
+    document.addEventListener('contextmenu', (e) => {
+        if (!e.target.closest) return;
+        if (e.target.closest('#card-menu')) { e.preventDefault(); return; }
+        const card = e.target.closest('.list-card');
+        if (!card) return;
+        e.preventDefault();
+        openCardMenu(card);
+    });
+
+    if (cardMenu) cardMenu.addEventListener('click', (e) => {
+        if (suppressCardClick) { suppressCardClick = false; e.stopPropagation(); return; }
+        if (e.target === cardMenu) closeCardMenu();
+    }, true);
+    if (cardMenuMove) cardMenuMove.onclick = () => { closeCardMenu(); hideHideToast(); setMoveMode(true); };
+    if (moveDoneBtn) moveDoneBtn.onclick = () => setMoveMode(false);
+    if (cardMenuHide) cardMenuHide.onclick = () => {
+        const card = menuCard;
+        closeCardMenu();
+        if (!card || UNHIDEABLE_CARDS.includes(card.id)) return;
+        setCardHidden(card.id, true);
+        if (!hideToast) return;
+        if (hideToastText) hideToastText.textContent = '숨겼습니다. 설정에서 다시 꺼낼 수 있어요.';
+        if (hideUndoBtn) hideUndoBtn.onclick = () => { setCardHidden(card.id, false); hideHideToast(); };
+        hideToast.classList.add('show');
+        clearTimeout(hideToastTimer);
+        hideToastTimer = setTimeout(hideHideToast, 5000);
+    };
 
     if (listContainer) {
         listContainer.onclick = async (e) => {
             const card = e.target.closest('.list-card');
             if (!card) return;
-            if (isDragging) return;
-            if (isHideMode) {
-                if (UNHIDEABLE_CARDS.includes(card.id)) { alert("이 메뉴는 숨길 수 없습니다."); return; }
-                let hiddenList = readHiddenCards();
-                if (hiddenList.includes(card.id)) { hiddenList = hiddenList.filter(id => id !== card.id); card.classList.remove('user-hidden'); } 
-                else { hiddenList.push(card.id); card.classList.add('user-hidden'); }
-                localStorage.setItem('hiddenCards', JSON.stringify(hiddenList));
-                if (window.scheduleSettingsSync) window.scheduleSettingsSync();
-                return;
-            }
+            if (isDragging || isMoveMode) return;
+            if (suppressCardClick) { suppressCardClick = false; return; }
 
             if (card.id === 'card-ccm') {
                 if (modalOverlay.classList.contains('mini-mode')) { maximizePlayer(); } else { openModal(modalOverlay); }
@@ -960,6 +1078,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const shareUrl = 'https://csy870617.github.io/faiths/';
                 if (navigator.share) { try { await navigator.share({ url: shareUrl }); return; } catch (err) {} }
                 try { await navigator.clipboard.writeText(shareUrl); alert('주소가 복사되었습니다!'); } catch (err) { prompt('주소:', shareUrl); }
+            } else if (card.id === 'card-settings') {
+                openModal(settingsModal);
+                renderGoogleButton();
             } else if (card.id === 'card-bible') {
                 openModal(bibleModal);
             } else {
@@ -1192,22 +1313,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, true);
 
-    // 숨기기 모드: 메모 영역을 누르면 보이기/숨기기를 전환한다(메모 편집은 막음).
-    // 메모 영역은 처음엔 숨겨져 있어, 숨기기 모드에서 흐리게 보이는 영역을 눌러 켠다.
-    const memoSection = document.getElementById('memo-section');
-    if (memoSection) {
-        memoSection.addEventListener('click', (e) => {
-            if (!isHideMode) return;
-            e.preventDefault(); e.stopPropagation();
-            localStorage.setItem('memoEnabled', isMemoEnabled() ? 'false' : 'true');
-            // 이전 방식(숨김 목록의 'memo-section')은 정리한다
-            const hiddenList = readHiddenCards();
-            if (hiddenList.includes('memo-section')) localStorage.setItem('hiddenCards', JSON.stringify(hiddenList.filter(id => id !== 'memo-section')));
-            applyHiddenStatus();
-            if (window.scheduleSettingsSync) window.scheduleSettingsSync();
-        }, true);
-    }
-
     // 메모 순서 바꾸기: 메모 왼쪽 위 손잡이(⠿)를 길게 눌러(마우스는 바로) 끌어서 옮긴다.
     if (memoList && typeof Sortable !== 'undefined') {
         new Sortable(memoList, {
@@ -1251,31 +1356,36 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) { return null; }
     };
 
-    const googleSigninArea = document.getElementById('google-login-area'); // GIS 원형 아이콘 버튼 렌더 위치(로그아웃 상태)
-    const googleStatusBtn = document.getElementById('google-status-btn');   // 연결됨 표시 버튼(로그인 상태)
-    const googleReauthDot = document.getElementById('google-reauth-dot');   // 재로그인 필요 시 버튼 위에 살짝 표시하는 점
+    const googleSigninArea = document.getElementById('google-login-area');     // 설정 창의 로그인 버튼 자리(로그아웃 상태)
+    const googleAccount = document.getElementById('google-account');           // 설정 창의 연결된 계정 줄(로그인 상태)
+    const googleAccountEmail = document.getElementById('google-account-email');
+    const googleLogoutBtn = document.getElementById('google-logout-btn');
+    const googleReauthDot = document.getElementById('google-reauth-dot');     // 재로그인 필요 시 설정 아이콘에 표시하는 점
+    const googleLoginHint = document.getElementById('google-login-hint');
+    const LOGIN_HINT = googleLoginHint ? googleLoginHint.textContent : '';
+    let googleReady = false, googleButtonRendered = false;
     let currentGoogleEmail = null;
 
-    // 자동 팝업 대신 로그인 버튼 위에 작은 점만 표시해 재로그인이 필요함을 알린다.
+    // 자동 팝업 대신 설정 아이콘에 작은 점만 표시해 재로그인이 필요함을 알린다.
     // 이미 로그인 상태로 표시 중이면(예: 파이어베이스 세션 복원) 점을 띄우지 않는다.
     const setReauthHint = (show) => {
-        if (googleReauthDot) googleReauthDot.classList.toggle('show', !!show && !currentGoogleEmail);
+        const on = !!show && !currentGoogleEmail;
+        if (googleReauthDot) googleReauthDot.classList.toggle('show', on);
+        if (googleLoginHint) googleLoginHint.textContent = on ? '로그인이 만료되었습니다. 다시 로그인해 주세요.' : LOGIN_HINT;
     };
 
     const updateGoogleUI = (payload) => {
         const loggedIn = !!(payload && payload.email);
         currentGoogleEmail = loggedIn ? payload.email : null;
         if (googleSigninArea) googleSigninArea.style.display = loggedIn ? 'none' : 'flex';
-        if (googleStatusBtn) {
-            googleStatusBtn.style.display = loggedIn ? 'flex' : 'none';
-            googleStatusBtn.title = loggedIn ? payload.email : '';
-        }
+        if (googleAccount) googleAccount.style.display = loggedIn ? 'flex' : 'none';
+        if (googleAccountEmail) googleAccountEmail.textContent = loggedIn ? payload.email : '';
+        if (!loggedIn) renderGoogleButton();
         if (loggedIn) setReauthHint(false);
     };
 
-    // 연결됨 버튼을 누르면 계정/연결 해제 안내
-    if (googleStatusBtn) {
-        googleStatusBtn.onclick = () => {
+    if (googleLogoutBtn) {
+        googleLogoutBtn.onclick = () => {
             if (confirm('구글 계정 연결을 해제할까요?\n' + (currentGoogleEmail || ''))) {
                 currentGoogleIdToken = null;
                 localStorage.removeItem('googleLinked');
@@ -1307,7 +1417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 로그인 유지: Google ID 토큰은 약 1시간 후 만료된다. 예전에는 만료 전에
     // google.accounts.id.prompt()로 재발급을 시도했으나, 이 방식은 기기에 따라
     // 화면 하단에 로그인 창(One Tap/FedCM UI)이 뜨는 문제가 있었다. 이제는 팝업을
-    // 띄우지 않고, 로그인 버튼 위에 살짝 표시(점)만 해서 사용자가 직접 눌러
+    // 띄우지 않고, 설정 아이콘에 살짝 표시(점)만 해서 사용자가 직접 눌러
     // 재연결하도록 안내한다.
     const refreshGoogleTokenIfStale = () => {
         if (localStorage.getItem('googleLinked') !== 'true') return;
@@ -1329,6 +1439,19 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshGoogleTokenIfStale(); // 다음 요청을 위해 만료 임박 시 미리 갱신
     });
 
+    // 구글 버튼은 자리의 너비를 재서 그리므로, 설정 창이 열려 보이는 상태일 때 한 번만 그린다.
+    const renderGoogleButton = () => {
+        if (!googleReady || googleButtonRendered || !googleSigninArea || !googleSigninArea.offsetWidth) return;
+        try {
+            googleSigninArea.innerHTML = '';
+            google.accounts.id.renderButton(googleSigninArea, {
+                type: 'standard', shape: 'pill', theme: 'outline', size: 'large', text: 'signin_with', locale: 'ko',
+                width: Math.min(400, Math.max(200, googleSigninArea.offsetWidth))
+            });
+            googleButtonRendered = true;
+        } catch (e) {}
+    };
+
     const initGoogleSSO = () => {
         if (!(window.google && google.accounts && google.accounts.id)) return false;
         google.accounts.id.initialize({
@@ -1338,15 +1461,10 @@ document.addEventListener('DOMContentLoaded', () => {
             use_fedcm_for_prompt: true,
             cancel_on_tap_outside: false
         });
-        if (googleSigninArea) {
-            googleSigninArea.innerHTML = '';
-            try {
-                // 숨기기/설정 버튼처럼 동그란 아이콘 형태의 구글 버튼
-                google.accounts.id.renderButton(googleSigninArea, { type: 'icon', shape: 'circle', theme: 'outline', size: 'large' });
-            } catch (e) {}
-        }
+        googleReady = true;
+        renderGoogleButton();
         // 이전에 연결한 사용자면 페이지 로드시 팝업을 띄우지 않고, 아직 토큰을
-        // 못 받은 상태에 한해 로그인 버튼 위에 살짝 표시만 해서 재연결을 안내한다.
+        // 못 받은 상태에 한해 설정 아이콘에 살짝 표시만 해서 재연결을 안내한다.
         if (localStorage.getItem('googleLinked') === 'true' && !currentGoogleIdToken) {
             setReauthHint(true);
         }
@@ -1489,7 +1607,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (user) {
                     pullSettings(user.uid);
                     // 브라우저에 파이어베이스 로그인 세션이 남아있으면(재방문), 구글 팝업 없이도
-                    // 헤더에 로그인 상태를 바로 표시해 매번 다시 로그인할 필요가 없게 한다.
+                    // 설정에 로그인 상태를 바로 표시해 매번 다시 로그인할 필요가 없게 한다.
                     if (user.email) updateGoogleUI({ email: user.email });
                 }
             });
