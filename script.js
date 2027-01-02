@@ -1,4 +1,4 @@
-// script.js - v187 (설정을 앱 카드로, 로그인은 설정 안으로, 길게 눌러 옮기기·숨기기)
+// script.js - v188 (순서 옮기기·숨기기를 더 정확하게)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -547,16 +547,27 @@ document.addEventListener('DOMContentLoaded', () => {
     applyMenuOrder(savedOrder);
 
     // Sortable CDN 로드 실패 시에도 나머지 기능은 정상 동작하도록 가드
+    const DRAG_DELAY_MS = 200;
+    let cardSortable = null;
+    let cardGrabbed = false; // 카드를 잡은 상태(이때부터 화면 스크롤이 끌기를 가로채지 못하게 한다)
     if (listContainer && typeof Sortable !== 'undefined') {
-        new Sortable(listContainer, {
-            animation: 150, delay: 200, delayOnTouchOnly: true, touchStartThreshold: 5,
+        listContainer.addEventListener('touchmove', (e) => { if (cardGrabbed && e.cancelable) e.preventDefault(); }, { passive: false });
+        cardSortable = new Sortable(listContainer, {
+            animation: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)', delay: DRAG_DELAY_MS, delayOnTouchOnly: true, touchStartThreshold: 8,
+            draggable: '.list-card',
+            // 화면 위아래 끝으로 끌면 목록이 부드럽게 따라 움직인다
+            scrollSensitivity: 60, scrollSpeed: 8,
             ghostClass: 'sortable-ghost', dragClass: 'sortable-drag',
             // 아이콘(grid) 모드의 2D 배치 + 모바일 터치에서도 재정렬이 안정적으로
             // 동작하도록 포인터 기반 폴백 드래그를 사용한다. (리스트 모드 동작은 동일)
-            forceFallback: true, fallbackClass: 'sortable-fallback', fallbackTolerance: 5,
-            onStart: function() { isDragging = true; if (onCardDragStart) onCardDragStart(); },
+            forceFallback: true, fallbackClass: 'sortable-fallback', fallbackTolerance: 8,
+            onChoose: function() { cardGrabbed = true; },
+            onUnchoose: function() { cardGrabbed = false; },
+            onStart: function() { isDragging = true; document.body.classList.add('card-dragging'); if (onCardDragStart) onCardDragStart(); },
             onEnd: function (evt) {
                 setTimeout(() => { isDragging = false; }, 100);
+                cardGrabbed = false;
+                document.body.classList.remove('card-dragging');
                 const order = [];
                 const cards = listContainer.querySelectorAll('.list-card');
                 cards.forEach(card => order.push(card.id));
@@ -741,6 +752,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeModal = (modal) => {
         if (!modal) return;
         modal.classList.remove('mini-mode');
+        if (modal === moveBar) setMoveMode(false);
+        if (modal === cardMenu && menuCard) menuCard.classList.remove('menu-target');
 
         if (modal === modalOverlay) {
             document.body.classList.remove('ccm-mini');
@@ -981,8 +994,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const hideToast = document.getElementById('hide-toast');
     const hideToastText = document.getElementById('hide-toast-text');
     const hideUndoBtn = document.getElementById('hide-undo-btn');
-    const LONG_PRESS_MS = 500, PRESS_MOVE_LIMIT = 8;
+    const LONG_PRESS_MS = 450, PRESS_MOVE_LIMIT = 8;
     let isMoveMode = false;
+    let lastDown = null; // 실제로 누른 위치
     let menuCard = null, pressTimer = null, pressStart = null, hideToastTimer = null;
     let pressHeld = false;         // 손가락(마우스)을 아직 떼지 않았는지
     let suppressCardClick = false; // 길게 누른 뒤 손을 뗄 때 생기는 클릭으로 앱이 열리거나 메뉴가 눌리지 않게 한다
@@ -994,7 +1008,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const openCardMenu = (card) => {
         cancelPress();
         if (!cardMenu || !cardMenuBox || isMoveMode || isDragging || isCardMenuOpen()) return;
+        if (menuCard) menuCard.classList.remove('menu-target');
         menuCard = card;
+        card.classList.add('menu-target'); // 어떤 앱을 골랐는지 보이게 한다
         suppressCardClick = pressHeld;
         if (cardMenuTitle) cardMenuTitle.textContent = cardTitle(card);
         if (cardMenuHide) cardMenuHide.style.display = UNHIDEABLE_CARDS.includes(card.id) ? 'none' : '';
@@ -1010,10 +1026,29 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     onCardDragStart = () => { cancelPress(); suppressCardClick = true; closeCardMenu(); };
 
+    // 순서 옮기기 모드: 아이콘이나 손잡이는 잡는 즉시 끌리고, 나머지 부분은 밀어서 스크롤한다.
+    // 앱마다 뜨는 − 버튼으로 바로 숨길 수도 있다.
     const setMoveMode = (on) => {
         isMoveMode = on;
         document.body.classList.toggle('move-mode', on);
-        if (moveBar) moveBar.classList.toggle('show', on);
+        document.querySelectorAll('.hide-badge').forEach(b => b.remove());
+        if (!on || !listContainer) return;
+        listContainer.querySelectorAll('.list-card').forEach(card => {
+            if (UNHIDEABLE_CARDS.includes(card.id)) return;
+            const badge = document.createElement('button');
+            badge.className = 'hide-badge';
+            badge.setAttribute('aria-label', cardTitle(card) + ' 숨기기');
+            card.appendChild(badge);
+        });
+    };
+    // 메뉴가 쌓아 둔 history 항목을 그대로 이어받아, 뒤로가기로도 옮기기 모드를 끝낼 수 있게 한다.
+    const startMoveMode = () => {
+        if (!moveBar || !isCardMenuOpen()) return;
+        closeModal(cardMenu);
+        modalStack.push(moveBar);
+        moveBar.style.display = 'flex';
+        requestAnimationFrame(() => moveBar.classList.add('show'));
+        setMoveMode(true);
     };
     const hideHideToast = () => { clearTimeout(hideToastTimer); if (hideToast) hideToast.classList.remove('show'); };
 
@@ -1026,7 +1061,11 @@ document.addEventListener('DOMContentLoaded', () => {
             pressTimer = setTimeout(() => openCardMenu(card), LONG_PRESS_MS);
         });
     }
-    document.addEventListener('pointerdown', () => { pressHeld = true; suppressCardClick = false; }, true);
+    document.addEventListener('pointerdown', (e) => {
+        pressHeld = true; suppressCardClick = false;
+        lastDown = { x: e.clientX, y: e.clientY };
+        if (cardSortable) cardSortable.option('delay', isMoveMode && e.target.closest && e.target.closest('.app-icon-img, .icon-box, .btn-go, .hide-badge') ? 0 : DRAG_DELAY_MS);
+    }, true);
     document.addEventListener('pointermove', (e) => {
         if (pressTimer && pressStart && Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > PRESS_MOVE_LIMIT) cancelPress();
     }, true);
@@ -1050,26 +1089,35 @@ document.addEventListener('DOMContentLoaded', () => {
         if (suppressCardClick) { suppressCardClick = false; e.stopPropagation(); return; }
         if (e.target === cardMenu) closeCardMenu();
     }, true);
-    if (cardMenuMove) cardMenuMove.onclick = () => { closeCardMenu(); hideHideToast(); setMoveMode(true); };
-    if (moveDoneBtn) moveDoneBtn.onclick = () => setMoveMode(false);
-    if (cardMenuHide) cardMenuHide.onclick = () => {
-        const card = menuCard;
-        closeCardMenu();
+    if (cardMenuMove) cardMenuMove.onclick = () => { hideHideToast(); startMoveMode(); };
+    if (moveDoneBtn) moveDoneBtn.onclick = () => { hideHideToast(); handleCloseBtnClick(moveBar); };
+    // 휴대폰 브라우저는 아이콘을 눌러도 가까운 − 버튼을 누른 것으로 바꿔 줄 때가 있다.
+    // 실제로 누른 위치가 − 버튼 가까이일 때만 숨긴다(키보드로 누른 경우는 그대로 허용).
+    const isBadgeTap = (e) => {
+        const badge = e.target.closest('.hide-badge');
+        if (!badge) return false;
+        if (e.detail === 0 || !lastDown) return true;
+        const r = badge.getBoundingClientRect();
+        return Math.hypot(lastDown.x - (r.left + r.width / 2), lastDown.y - (r.top + r.height / 2)) <= 22;
+    };
+    const hideCard = (card) => {
         if (!card || UNHIDEABLE_CARDS.includes(card.id)) return;
         setCardHidden(card.id, true);
         if (!hideToast) return;
-        if (hideToastText) hideToastText.textContent = '숨겼습니다. 설정에서 다시 꺼낼 수 있어요.';
+        if (hideToastText) hideToastText.textContent = cardTitle(card) + ' 숨김 · 설정에서 복원 가능';
         if (hideUndoBtn) hideUndoBtn.onclick = () => { setCardHidden(card.id, false); hideHideToast(); };
         hideToast.classList.add('show');
         clearTimeout(hideToastTimer);
         hideToastTimer = setTimeout(hideHideToast, 5000);
     };
+    if (cardMenuHide) cardMenuHide.onclick = () => { const card = menuCard; closeCardMenu(); hideCard(card); };
 
     if (listContainer) {
         listContainer.onclick = async (e) => {
             const card = e.target.closest('.list-card');
             if (!card) return;
-            if (isDragging || isMoveMode) return;
+            if (isDragging) return;
+            if (isMoveMode) { if (isBadgeTap(e)) hideCard(card); return; }
             if (suppressCardClick) { suppressCardClick = false; return; }
 
             if (card.id === 'card-ccm') {
