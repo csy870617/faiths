@@ -20,7 +20,7 @@ FAITHS(이 저장소)는 여러 앱을 모아 보여 주는 홈 화면이다. �
 | 소그룹 나누기 | group | /group/ |
 | 기도수첩 | prayerdiary | /prayerdiary/ |
 | Bible Map | biblemap | /biblemap/ |
-| 교인 심방 관리 | timothy | /timothy/ |
+| 심방 관리 | timothy | /timothy/ |
 | 파일변환 | Converter | /Converter/ |
 | Youdown | youdown | /youdown/ |
 
