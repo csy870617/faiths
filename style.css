@@ -200,11 +200,6 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .list-container.grid-view .sortable-drag .app-icon-img, .list-container.grid-view .sortable-drag .icon-box { transform: scale(1.12); box-shadow: 0 10px 22px rgba(24, 30, 52, 0.28); animation: none; }
 .list-container.grid-view .sortable-ghost { background: transparent; }
 
-/* 길게 눌러 메뉴가 뜬 앱 */
-.list-card.menu-target { background: white; }
-.list-container.grid-view .list-card.menu-target { background: transparent; }
-.app-icon-img, .icon-box { transition: transform 0.18s; }
-.list-card.menu-target .app-icon-img, .list-card.menu-target .icon-box { transform: scale(1.08); }
 .list-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .app-icon-img, .icon-box {
     -webkit-touch-callout: none;
@@ -355,13 +350,6 @@ body.ccm-mini .install-banner.show { bottom: calc(64px + env(safe-area-inset-bot
 .hidden-app-row { display: flex; align-items: center; gap: 10px; background: #F5F6F9; padding: 8px 10px; border-radius: 14px; }
 .hidden-app-row img { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; }
 .hidden-app-row span { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* 앱을 길게 누르면 뜨는 메뉴 */
-.card-menu-overlay { background: rgba(24, 16, 52, 0.18); transition-duration: 0.15s; }
-.card-menu-box { position: fixed; width: 190px; background: white; border-radius: 18px; padding: 8px; box-shadow: 0 16px 44px rgba(24, 16, 52, 0.28); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.card-menu-title { padding: 8px 12px 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-menu-btn { display: block; width: 100%; border: none; background: none; text-align: left; padding: 13px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.card-menu-btn:hover, .card-menu-btn:active { background: #F3F1F9; }
 
 /* 화면 아래 안내 줄(순서 옮기기 중 · 숨긴 뒤 되돌리기) */
 .bottom-bar { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); width: calc(100% - 32px); max-width: 420px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--ink); color: white; padding: 12px 12px 12px 18px; border-radius: 18px; font-size: 14px; font-weight: 500; word-break: keep-all; box-shadow: 0 12px 32px rgba(24, 16, 52, 0.3); z-index: 15000; opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
