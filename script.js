@@ -114,7 +114,18 @@ function openCcmInYouTube(category) {
     return true;
 }
 
+// 플레이 화면의 곡 제목·채널. 재생을 기다리는 동안에도 곡이 정해지면 바로 보여 준다.
+function showCurrentSong() {
+    let d = null;
+    try { d = player.getVideoData(); } catch (e) {}
+    if (!d || !d.title) return;
+    const song = document.getElementById('player-song'), channel = document.getElementById('player-channel');
+    if (song) song.innerText = d.title;
+    if (channel) channel.innerText = (d.author || '').replace(/ - Topic$/, '');
+}
+
 function onPlayerStateChange(event) {
+    showCurrentSong();
     const playPauseBtn = document.getElementById('playbar-play');
     if (playPauseBtn) {
         playPauseBtn.classList.toggle('playing', event.data == YT.PlayerState.PLAYING); // 아이콘 전환은 style.css
@@ -207,6 +218,8 @@ window.playRandomVideo = (category, title) => {
     // 플레이어 화면으로 전환하는 공통 처리
     const showPlayer = () => {
         if (playerTitle && title) playerTitle.innerText = title;
+        const song = document.getElementById('player-song'), channel = document.getElementById('player-channel');
+        if (title && song) { song.innerText = '곡을 고르고 있어요'; if (channel) channel.innerText = ''; }
         // 하단 재생바: 부제(주제명)와 임시 제목을 갱신한다.
         // (실제 곡 제목은 재생이 시작되면 onPlayerStateChange에서 덮어쓴다)
         if (title) {
@@ -726,41 +739,6 @@ document.addEventListener('DOMContentLoaded', () => {
         modalOverlay.classList.add('mini-mode');
         document.body.classList.add('ccm-mini'); // 앱 화면·닫기 버튼을 재생바 위로 올림(style.css)
     };
-
-    // 유튜브에서 보기: 현재 주제의 재생목록을 유튜브에서 바로 연다.
-    // 현재 재생 중인 곡을 알 수 있으면 그 곡부터 재생목록으로 이어서 열고,
-    // 아니면 재생목록 페이지를 연다.
-    const youtubeOpenBtn = document.getElementById('youtube-open-btn');
-    if (youtubeOpenBtn) {
-        youtubeOpenBtn.onclick = () => {
-            if (!currentCategory || typeof CCM_PLAYLIST === 'undefined') return;
-            const entry = CCM_PLAYLIST[currentCategory];
-            const info = (typeof entry === 'string') ? getYouTubeIdInfo(entry) : null;
-            let url = null;
-
-            // 현재 재생 중인 영상 ID(가능하면)로 그 지점부터 이어보게 한다.
-            let videoId = null;
-            try {
-                if (player && typeof player.getVideoData === 'function') {
-                    const d = player.getVideoData();
-                    if (d && d.video_id) videoId = d.video_id;
-                }
-            } catch (e) {}
-
-            if (info && info.type === 'playlist') {
-                url = videoId
-                    ? 'https://www.youtube.com/watch?v=' + videoId + '&list=' + info.id
-                    : 'https://www.youtube.com/playlist?list=' + info.id;
-            } else if (videoId) {
-                url = 'https://www.youtube.com/watch?v=' + videoId;
-            }
-
-            if (!url) return;
-            // 앱 내 플레이어는 멈춰 소리가 겹치지 않게 한다.
-            try { if (player && typeof player.pauseVideo === 'function') player.pauseVideo(); } catch (e) {}
-            window.open(url, '_blank');
-        };
-    }
 
     const openModal = (modal) => {
         if (!modal) return;

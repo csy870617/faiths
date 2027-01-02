@@ -260,23 +260,26 @@ body.card-dragging .bottom-bar { opacity: 0 !important; pointer-events: none; }
 .modal-close-btn { background: var(--accent); color: white; border: none; padding: 13px 34px; border-radius: 14px; font-weight: 600; cursor: pointer; font-size: 14px; }
 .modal-close-btn.secondary { background: #eee; color: #333; margin-top: 10px; }
 
+/* 플레이 화면: 주제 → 영상 → 곡 제목 → 버튼 두 개 */
+#ccm-player-view { margin: -6px -4px; }
 .player-header { margin-bottom: 16px; }
-.video-container { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+.player-header h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.video-container { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; background: #12141A; border-radius: 18px; overflow: hidden; }
 .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-.player-info { margin-bottom: 20px; font-size: 12px; color: #666; line-height: 1.5; }
-.player-info p { margin-bottom: 8px; }
+.player-song { margin: 14px 4px 16px; min-height: 68px; display: flex; flex-direction: column; justify-content: center; }
+.player-song p { font-size: 16px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; word-break: keep-all; }
+.player-song span { display: block; margin-top: 4px; font-size: 13px; color: #6F7480; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-info { margin-top: 18px; }
 .copyright-notice { font-size: 13px; color: #999; letter-spacing: -0.5px; margin-top: 10px; }
+.player-info .copyright-notice { margin: 0; font-size: 11.5px; line-height: 1.55; letter-spacing: -0.02em; color: #9AA0AC; }
 
-/* 플레이어 하단 버튼을 한 줄로 (다른 플리 · 다른 주제 · 유튜브) */
-.player-buttons { display: flex; gap: 8px; justify-content: center; width: 100%; margin-top: 20px; }
-.action-btn { flex: 1; min-width: 0; padding: 12px 4px; border-radius: 14px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
-#shuffle-play-btn { background: var(--brand-color); color: white; box-shadow: 0 4px 12px rgba(95, 39, 205, 0.3); }
-#shuffle-play-btn:hover { background: #4a1eb8; transform: translateY(-2px); }
-.action-btn.secondary { background: #F5F6F9; color: #444; border: 1px solid #E9ECEF; }
-.action-btn.secondary:hover { background: #E9ECEF; }
-.action-btn.youtube-btn { background: #FF0000; color: #fff; box-shadow: 0 4px 12px rgba(255, 0, 0, 0.25); }
-.action-btn.youtube-btn:hover { background: #d90000; transform: translateY(-2px); }
-
+.player-buttons { display: flex; gap: 10px; width: 100%; }
+.action-btn { flex: 1; min-width: 0; height: 50px; padding: 0 8px; border-radius: 25px; border: none; font-family: inherit; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; cursor: pointer; transition: background-color 0.2s, transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; background: var(--accent); color: white; }
+.action-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+.action-btn:hover { background: #2B4D84; }
+.action-btn:active { transform: scale(0.97); }
+.action-btn.secondary { background: #F0F2F7; color: var(--accent); }
+.action-btn.secondary:hover { background: #E5E9F1; }
 
 /* 최소화 모드: 화면 하단 재생바만 표시하고 홈 화면은 그대로 사용 가능 */
 .modal-overlay.mini-mode { background: transparent; pointer-events: none; align-items: flex-end; justify-content: center; }
@@ -289,8 +292,11 @@ body.card-dragging .bottom-bar { opacity: 0 !important; pointer-events: none; }
     max-height: none; overflow: visible;
 }
 
+.modal-overlay.mini-mode #ccm-player-view { margin: 0; }
+
 /* 재생바 외 요소는 모두 숨긴다 */
 .modal-overlay.mini-mode .player-info,
+.modal-overlay.mini-mode .player-song,
 .modal-overlay.mini-mode .player-buttons,
 .modal-overlay.mini-mode .modal-close-btn,
 .modal-overlay.mini-mode .player-header { display: none !important; }
