@@ -174,7 +174,7 @@ body { background-color: var(--bg); display: flex; justify-content: center; min-
 .tab.active { background: #FC4F8C; color: white; }
 
 /* 좁은 휴대폰에서도 탭 네 개가 모두 보이게 한다 */
-@media (max-width: 385px) { .tabs, .tab-bar { gap: 7px; } .tab { padding: 11px 16px; } }
+@media (max-width: 400px) { .tabs, .tab-bar { gap: 7px; } .tab { padding: 11px 16px; } }
 @media (max-width: 345px) { .tabs, .tab-bar { gap: 5px; } .tab { padding: 11px 12px; } }
 
 /* ---- 4. 리스트 및 카드 스타일 ---- */

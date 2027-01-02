@@ -1,12 +1,12 @@
 // sw.js
-// [중요] 버전 업데이트: v211
+// [중요] 버전 업데이트: v212
 // [주의] 아래 ?v= 쿼리는 index.html에서 로드하는 버전과 항상 일치해야 합니다.
-const CACHE_NAME = 'faiths-v211';
+const CACHE_NAME = 'faiths-v212';
 
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
-    './style.css?v=181',
+    './style.css?v=182',
     './script.js?v=193',
     './playlist.js?v=153',
     './manifest.json',
