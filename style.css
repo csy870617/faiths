@@ -297,42 +297,45 @@ body.card-dragging .bottom-bar { opacity: 0 !important; pointer-events: none; }
 
 /* iframe은 소리를 유지하기 위해 제거하지 않고, 재생바 뒤에 숨겨 계속 재생되게 한다 */
 .modal-overlay.mini-mode .video-container {
-    position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto;
-    width: 100%; max-width: 480px; height: 60px; min-height: 60px;
-    padding: 0; overflow: hidden; border-radius: 0; z-index: 1; pointer-events: none;
+    position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); margin: 0 auto;
+    width: calc(100% - 28px); max-width: 452px; height: 60px; min-height: 60px;
+    padding: 0; overflow: hidden; border-radius: 18px; z-index: 1; pointer-events: none;
 }
 .modal-overlay.mini-mode .playbar { display: flex; }
 
-/* 하단 재생바 (썸네일 + 곡 정보 + 시크바) */
+/* 최소화 재생바: 화면 아래에 떠 있는 흰 카드 (썸네일 + 곡 정보 + 버튼, 맨 아래 진행 줄) */
 .playbar {
     display: none; flex-direction: column;
-    position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto;
-    width: 100%; max-width: 480px; z-index: 2; pointer-events: auto;
-    background: #1f1f1f; color: #fff; box-shadow: 0 -4px 18px rgba(0,0,0,0.3);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0 auto;
+    width: calc(100% - 24px); max-width: 456px; z-index: 2; pointer-events: auto; overflow: hidden;
+    background: #fff; color: var(--ink); border-radius: 20px;
+    box-shadow: 0 0 0 1px rgba(31, 59, 104, 0.06), 0 10px 30px rgba(24, 30, 52, 0.18);
 }
-.playbar-body { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 8px 0 10px; box-sizing: border-box; }
-.playbar-thumb { width: 44px; height: 44px; flex-shrink: 0; border-radius: 8px; object-fit: cover; background: #3a3a3a; }
-.playbar-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: 100%; gap: 2px; background: none; border: none; color: inherit; cursor: pointer; text-align: left; padding: 0; }
-.playbar-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
-.playbar-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
-.playbar-btn { flex-shrink: 0; background: none; border: none; color: #fff; font-size: 18px; width: 42px; height: 42px; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
-.playbar-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.playbar-body { display: flex; align-items: center; gap: 4px; height: 60px; padding: 4px 8px 0 10px; }
+.playbar-thumb { width: 42px; height: 42px; margin-right: 8px; flex-shrink: 0; border-radius: 13px; object-fit: cover; background: #F5F6F9; }
+.playbar-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: 100%; gap: 3px; background: none; border: none; color: inherit; cursor: pointer; text-align: left; padding: 0; }
+.playbar-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; }
+.playbar-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+.playbar-btn { flex-shrink: 0; background: none; border: none; color: var(--muted); width: 38px; height: 38px; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background-color 0.2s; }
+.playbar-btn:hover { background: #F5F6F9; }
+.playbar-btn svg { width: 21px; height: 21px; display: block; }
+.playbar-play { background: #F5F6F9; color: var(--accent); }
+.playbar-play:hover { background: #E8EBF1; }
+.playbar-play .icon-pause, .playbar-play.playing .icon-play { display: none; }
+.playbar-play.playing .icon-pause { display: block; }
 
-/* 상단 시크바 (진행률 표시 + 탭하여 이동) */
-.playbar-seek {
-    -webkit-appearance: none; appearance: none;
-    width: 100%; height: 4px; margin: 0; padding: 0; cursor: pointer;
-    background: rgba(255, 255, 255, 0.22); /* JS가 진행률에 따라 gradient로 덮어씀 */
-}
-.playbar-seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
-.playbar-seek::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+/* 진행 줄 (누르거나 끌어서 이동). 얇게 보이지만 누르는 범위는 넉넉하게 둔다. --seek은 JS가 채운다 */
+.playbar-seek { -webkit-appearance: none; appearance: none; display: block; width: calc(100% - 24px); height: 16px; margin: 0 12px; background: none; cursor: pointer; --track: linear-gradient(to right, #FC4F8C var(--seek, 0%), #E8EBF1 var(--seek, 0%)); }
+.playbar-seek::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
+.playbar-seek::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+.playbar-seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 9px; height: 9px; margin-top: -3px; border-radius: 50%; background: #FC4F8C; }
+.playbar-seek::-moz-range-thumb { width: 9px; height: 9px; border: none; border-radius: 50%; background: #FC4F8C; }
 
 /* 재생바가 떠 있는 동안 앱 화면(인앱 브라우저)·닫기 버튼·설치 배너가
-   재생바(64px + 하단 안전영역)에 가려지지 않도록 그 위로 올린다 */
-body.ccm-mini .internal-browser { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
-body.ccm-mini .floating-close-btn-bottom { bottom: calc(89px + env(safe-area-inset-bottom, 0px)); }
-body.ccm-mini .install-banner.show { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+   재생바(높이 76px + 아래 여백 10px + 하단 안전영역)에 가려지지 않도록 그 위로 올린다 */
+body.ccm-mini .internal-browser { padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)); }
+body.ccm-mini .floating-close-btn-bottom { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+body.ccm-mini .install-banner.show { bottom: calc(94px + env(safe-area-inset-bottom, 0px)); }
 
 
 /* 설정 창의 구글 로그인 */
@@ -351,7 +354,8 @@ body.ccm-mini .install-banner.show { bottom: calc(64px + env(safe-area-inset-bot
 .bottom-bar { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); width: calc(100% - 32px); max-width: 420px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--ink); color: white; padding: 12px 12px 12px 18px; border-radius: 18px; font-size: 14px; font-weight: 500; word-break: keep-all; box-shadow: 0 12px 32px rgba(24, 16, 52, 0.3); z-index: 15000; opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
 .bottom-bar.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .bottom-bar button { flex-shrink: 0; border: none; background: white; color: var(--ink); font-size: 14px; font-weight: 700; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
-body.ccm-mini .bottom-bar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+body.ccm-mini .bottom-bar { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); }
+body.ccm-mini.move-mode #hide-toast { bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
 
 /* ---- 7. 설정 및 기타 ---- */
 .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }

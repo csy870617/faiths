@@ -36,7 +36,7 @@
 
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     
-    <link rel="stylesheet" href="style.css?v=183">
+    <link rel="stylesheet" href="style.css?v=184">
 
     <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -173,16 +173,16 @@
                 </div>
                 <!-- 최소화 시 화면 하단에 표시되는 재생바 -->
                 <div id="playbar" class="playbar">
-                    <input id="playbar-seek" class="playbar-seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
                     <div class="playbar-body">
-                        <img id="playbar-thumb" class="playbar-thumb" alt="">
+                        <img id="playbar-thumb" class="playbar-thumb" src="icon/4.png" alt="">
                         <button id="playbar-expand" class="playbar-info" aria-label="펼치기">
                             <span id="playbar-title" class="playbar-title">재생 중</span>
                             <span id="playbar-sub" class="playbar-sub">CCM 재생목록</span>
                         </button>
-                        <button id="playbar-play" class="playbar-btn" aria-label="재생/일시정지">⏸</button>
-                        <button id="playbar-close" class="playbar-btn" aria-label="닫기">✕</button>
+                        <button id="playbar-play" class="playbar-btn playbar-play" aria-label="재생/일시정지"><svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></svg></button>
+                        <button id="playbar-close" class="playbar-btn" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
                     </div>
+                    <input id="playbar-seek" class="playbar-seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
                 </div>
             </div>
         </div>
@@ -255,7 +255,7 @@
     <div id="hide-toast" class="bottom-bar" role="status"><span id="hide-toast-text"></span><button id="hide-undo-btn">되돌리기</button></div>
 
     <script src="playlist.js?v=153"></script>
-    <script src="script.js?v=195"></script>
+    <script src="script.js?v=196"></script>
 
     <script>
         // script.js 로드 실패 시에도 로딩 화면이 영원히 남지 않도록 하는 안전장치
