@@ -1,4 +1,4 @@
-// script.js - v193 (설정을 탭 줄로 이동)
+// script.js - v194 (메모 기본 색을 흰색으로)
 
 // 1. 전역 변수 및 함수 선언 (ReferenceError 방지)
 let player;
@@ -1151,7 +1151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== 홈 화면 메모장 =====
     // 메모는 [{ id, title, text, color, w, h }] 형태로 localStorage('memos')에 저장한다.
     // w: 메모 목록 너비 대비 비율, h: 입력칸 높이(px). 크기는 아래 정해진 단계 중 하나로만 바뀐다.
-    const MEMO_COLORS = ['#FFF4B8', '#FFD6E0', '#D6EBFF', '#D7F5DD', '#E8DEFF', '#FFFFFF'];
+    const MEMO_COLORS = ['#FFFFFF', '#FFF4B8', '#FFD6E0', '#D6EBFF', '#D7F5DD', '#E8DEFF'];
     const MEMO_LEGACY_H = { s: 80, m: 150, l: 260 }; // 이전 버전의 작게/보통/크게
     const MEMO_W_STEPS = [1 / 3, 1 / 2, 1];       // 너비: 1/3, 절반, 한 줄 전체
     const MEMO_H_STEPS = [80, 150, 260, 400];     // 높이: 작게, 보통, 크게, 아주 크게
